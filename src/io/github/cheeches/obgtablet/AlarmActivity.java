@@ -19,19 +19,19 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Klingelt und zeigt faellige Termine, auch ueber dem Sperrbildschirm. */
-public class Alarm extends Activity {
-    private static final long MAX_DAUER = 5 * 60000;
-    private final List<Plan> liste = new ArrayList<Plan>();
-    private final Handler uhr = new Handler();
-    private MediaPlayer ton;
-    private boolean laut;
-    private int noch;
-    private final Runnable still = new Runnable() {
+/** Rings and shows due entries, even on top of the lock screen. */
+public class AlarmActivity extends Activity {
+    private static final long MAX_DURATION = 5 * 60000;
+    private final List<AlarmEntry> entries = new ArrayList<AlarmEntry>();
+    private final Handler handler = new Handler();
+    private MediaPlayer player;
+    private boolean loud;
+    private int remaining;
+    private final Runnable silence = new Runnable() {
         @Override
         public void run() {
-            leise();
-            // Anzeige bleibt stehen, der Bildschirm darf aber wieder ausgehen
+            stopSound();
+            // Keep showing the entries, but let the screen turn off again
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
     };
@@ -44,76 +44,76 @@ public class Alarm extends Activity {
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setVolumeControlStream(AudioManager.STREAM_ALARM);
-        neu(getIntent());
+        show(getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        neu(i);
+        show(i);
     }
 
     @Override
     protected void onDestroy() {
-        uhr.removeCallbacks(still);
-        leise();
+        handler.removeCallbacks(silence);
+        stopSound();
         super.onDestroy();
     }
 
-    private void neu(Intent i) {
-        String s = i.getStringExtra("liste");
-        List<Plan> dazu = Plan.lies(s == null ? "" : s);
-        if (dazu.isEmpty() && liste.isEmpty()) {
+    private void show(Intent i) {
+        String s = i.getStringExtra("entries");
+        List<AlarmEntry> added = AlarmEntry.parse(s == null ? "" : s);
+        if (added.isEmpty() && entries.isEmpty()) {
             finish();
             return;
         }
-        boolean neuLaut = false;
-        for (Plan p : dazu) {
-            neuLaut |= p.laut;
+        boolean newLoud = false;
+        for (AlarmEntry p : added) {
+            newLoud |= p.loud;
         }
-        liste.addAll(dazu);
-        male();
-        if (ton == null || !laut) { // Ein laufender Alarm wird nicht durch eine Erinnerung leiser
-            spiele(neuLaut);
+        entries.addAll(added);
+        render();
+        if (player == null || !loud) { // A reminder must not replace a ringing alarm
+            play(newLoud);
         }
-        uhr.removeCallbacks(still);
-        uhr.postDelayed(still, MAX_DAUER);
+        handler.removeCallbacks(silence);
+        handler.postDelayed(silence, MAX_DURATION);
     }
 
-    /** Alarm: wiederholt bis zum Ausschalten. Erinnerung: dreimal kurz. */
-    private void spiele(boolean alsAlarm) {
-        leise();
-        laut = alsAlarm;
-        noch = 2;
-        ton = new MediaPlayer();
+    /** Alarm: repeats until dismissed. Reminder: three short chimes. */
+    private void play(boolean asAlarm) {
+        stopSound();
+        loud = asAlarm;
+        remaining = 2;
+        player = new MediaPlayer();
         try {
-            AssetFileDescriptor f = getAssets().openFd(alsAlarm ? "alarm.wav" : "gong.wav");
-            ton.setAudioStreamType(AudioManager.STREAM_ALARM);
-            ton.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+            AssetFileDescriptor f = getAssets().openFd(asAlarm ? "alarm.wav" : "chime.wav");
+            player.setAudioStreamType(AudioManager.STREAM_ALARM);
+            player.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
             f.close();
-            ton.setLooping(alsAlarm);
-            ton.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            player.setLooping(asAlarm);
+            player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override
                 public void onCompletion(MediaPlayer m) {
-                    if (noch-- > 0) {
+                    if (remaining-- > 0) {
                         m.start();
                     } else {
-                        leise();
+                        stopSound();
                     }
                 }
             });
-            ton.prepare();
-            ton.start();
+            player.prepare();
+            player.start();
         } catch (IOException e) {
-            leise();
+            stopSound();
         }
     }
 
-    private void leise() {
-        if (ton != null) {
-            ton.release();
-            ton = null;
+    private void stopSound() {
+        if (player != null) {
+            player.release();
+            player = null;
         }
     }
 
@@ -121,19 +121,19 @@ public class Alarm extends Activity {
         return Math.round(x * getResources().getDisplayMetrics().density);
     }
 
-    private TextView text(String s, int groesse, int farbe) {
+    private TextView text(String s, int size, int color) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(groesse);
-        t.setTextColor(farbe);
+        t.setTextSize(size);
+        t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
         return t;
     }
 
-    private TextView knopf(String s, int farbe, View.OnClickListener l) {
+    private TextView button(String s, int color, View.OnClickListener l) {
         TextView t = text(s, 24, Color.WHITE);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(farbe);
+        g.setColor(color);
         g.setCornerRadius(dp(36));
         t.setBackgroundDrawable(g);
         t.setPadding(dp(36), 0, dp(36), 0);
@@ -141,40 +141,40 @@ public class Alarm extends Activity {
         return t;
     }
 
-    private void male() {
+    private void render() {
         LinearLayout v = new LinearLayout(this);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
         v.setPadding(dp(24), dp(24), dp(24), dp(24));
-        for (Plan p : liste) {
-            View strich = new View(this);
-            int farbe = 0xFF4AA8F5;
+        for (AlarmEntry p : entries) {
+            View bar = new View(this);
+            int color = 0xFF4AA8F5;
             try {
-                farbe = Color.parseColor(p.farbe);
+                color = Color.parseColor(p.color);
             } catch (IllegalArgumentException e) {
-                // Standardfarbe
+                // default color
             }
-            strich.setBackgroundColor(farbe);
+            bar.setBackgroundColor(color);
             LinearLayout.LayoutParams m = new LinearLayout.LayoutParams(dp(90), dp(6));
             m.topMargin = dp(18);
-            v.addView(strich, m);
-            v.addView(text(p.titel, liste.size() > 2 ? 28 : 44, Color.WHITE));
-            v.addView(text(p.text, liste.size() > 2 ? 18 : 24, 0xFFAAB2BC));
+            v.addView(bar, m);
+            v.addView(text(p.title, entries.size() > 2 ? 28 : 44, Color.WHITE));
+            v.addView(text(p.text, entries.size() > 2 ? 18 : 24, 0xFFAAB2BC));
         }
         LinearLayout k = new LinearLayout(this);
         k.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams m = new LinearLayout.LayoutParams(-2, dp(72));
         m.leftMargin = m.rightMargin = dp(10);
-        k.addView(knopf("Aus", 0xFF2F8FE0, new View.OnClickListener() {
+        k.addView(button("Aus", 0xFF2F8FE0, new View.OnClickListener() {
             @Override
             public void onClick(View x) {
                 finish();
             }
         }), m);
-        k.addView(knopf("In 10 Minuten", 0xFF30363F, new View.OnClickListener() {
+        k.addView(button("In 10 Minuten", 0xFF30363F, new View.OnClickListener() {
             @Override
             public void onClick(View x) {
-                Weckdienst.spaeter(Alarm.this, liste);
+                AlarmReceiver.snooze(AlarmActivity.this, entries);
                 finish();
             }
         }), m);

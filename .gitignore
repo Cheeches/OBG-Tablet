@@ -1,4 +1,4 @@
-bau/
+build/
 *.jks
 *.keystore
 *.idsig

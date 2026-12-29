@@ -1,0 +1,527 @@
+* {
+  margin: 0;
+  padding: 0;
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+html,
+body {
+  background: #111418;
+  color: #e4e7ea;
+  font-family: Roboto, 'Droid Sans', Arial, sans-serif;
+  font-size: 18px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+#page {
+  padding: 14px 14px 0;
+}
+.card {
+  background: #1d2127;
+  border: 1px solid #2b3038;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.left {
+  float: left;
+  width: 62%;
+  padding-right: 7px;
+}
+.right {
+  float: left;
+  width: 38%;
+  padding-left: 7px;
+}
+#header {
+  padding: 8px 20px 12px;
+}
+#clock {
+  font-size: 58px;
+  line-height: 64px;
+  font-weight: 300;
+  color: #fff;
+}
+#date {
+  font-size: 18px;
+  color: #aab2bc;
+}
+#warning,
+#error {
+  display: none;
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin-bottom: 14px;
+  font-size: 17px;
+}
+#warning {
+  background: #5b4300;
+  color: #ffe2a0;
+}
+#error {
+  background: #5a1f22;
+  color: #ffd4d4;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#toolbar td {
+  height: 56px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.button {
+  display: inline-block;
+  min-width: 46px;
+  height: 42px;
+  line-height: 42px;
+  padding: 0 14px;
+  border-radius: 21px;
+  background: #2b313a;
+  color: #fff;
+  text-align: center;
+  font-size: 17px;
+  cursor: pointer;
+}
+.button.blue {
+  background: #2f8fe0;
+}
+.heading {
+  font-size: 22px;
+  color: #fff;
+  padding: 0 10px;
+}
+.legend {
+  text-align: right;
+  padding-right: 16px;
+  font-size: 15px;
+  color: #c3cad2;
+}
+.legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 6px;
+  margin: 0 5px 0 12px;
+}
+#monthGrid {
+  table-layout: fixed;
+}
+#monthGrid th {
+  font-size: 14px;
+  font-weight: 400;
+  color: #98a1ac;
+  padding: 2px 0 6px;
+}
+#monthGrid td {
+  border-top: 1px solid #2b3038;
+  border-left: 1px solid #2b3038;
+  vertical-align: top;
+  padding: 3px;
+  cursor: pointer;
+}
+#monthGrid td.e {
+  border-left: 0;
+}
+#monthGrid .n {
+  width: 26px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  font-size: 15px;
+  color: #e4e7ea;
+  border-radius: 12px;
+}
+#monthGrid .outside .n {
+  color: #5f6873;
+}
+#monthGrid .outside .event {
+  opacity: 0.4;
+}
+#monthGrid .today {
+  background: #222a35;
+}
+#monthGrid .today .n {
+  background: #2f8fe0;
+  color: #fff;
+}
+.cell {
+  overflow: hidden;
+}
+.event {
+  height: 18px;
+  line-height: 18px;
+  margin-top: 2px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #14171b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.more {
+  font-size: 12px;
+  line-height: 15px;
+  color: #98a1ac;
+  padding-left: 5px;
+}
+.entry td {
+  padding: 9px 0;
+  vertical-align: middle;
+  border-top: 1px solid #2b3038;
+}
+.entry .z {
+  width: 116px;
+  padding-left: 20px;
+  font-size: 19px;
+  color: #fff;
+}
+.entry .z span {
+  display: block;
+  font-size: 14px;
+  color: #98a1ac;
+}
+.entry .s {
+  width: 18px;
+}
+.bar {
+  width: 5px;
+  height: 42px;
+  border-radius: 3px;
+}
+.entry .t {
+  font-size: 20px;
+  padding-right: 18px;
+}
+.entry .t span {
+  display: block;
+  font-size: 14px;
+  color: #98a1ac;
+}
+.empty {
+  padding: 26px 20px 30px;
+  color: #98a1ac;
+}
+#form {
+  padding: 4px 20px 20px;
+}
+#form label {
+  display: block;
+  font-size: 15px;
+  color: #98a1ac;
+  padding: 14px 0 6px;
+}
+#form input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 20px;
+  color: #fff;
+  background: #12161b;
+  border: 1px solid #454d58;
+  border-radius: 10px;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+#form select {
+  height: 46px;
+  font-size: 19px;
+  color: #fff;
+  background: #12161b;
+  border: 1px solid #454d58;
+  border-radius: 8px;
+  padding: 0 8px;
+}
+.person {
+  display: inline-block;
+  height: 46px;
+  line-height: 42px;
+  padding: 0 20px;
+  margin: 0 10px 6px 0;
+  border: 2px solid #444;
+  border-radius: 23px;
+  font-size: 18px;
+  color: #e4e7ea;
+  cursor: pointer;
+}
+.row {
+  padding-top: 18px;
+}
+#formError {
+  color: #ffb4b4;
+  padding-top: 10px;
+  min-height: 20px;
+}
+#weatherNow td {
+  padding: 14px 0 8px 18px;
+  vertical-align: middle;
+}
+#weatherNow .g {
+  font-size: 46px;
+  font-weight: 300;
+  color: #fff;
+  text-align: right;
+  padding-right: 20px;
+}
+#weatherNow .x {
+  font-size: 20px;
+}
+#weatherDays td {
+  width: 25%;
+  text-align: center;
+  padding: 4px 0 14px;
+  font-size: 16px;
+  color: #aab2bc;
+}
+#weatherDays b {
+  color: #fff;
+  font-weight: 400;
+}
+.tile {
+  float: left;
+  width: 50%;
+  padding: 0 7px 14px 0;
+}
+.tile.r {
+  padding: 0 0 14px 7px;
+}
+.switch {
+  height: 104px;
+  padding: 14px;
+  border: 1px solid #2b3038;
+  border-radius: 14px;
+  background: #1d2127;
+  position: relative;
+  cursor: pointer;
+}
+.switch.pressed {
+  background: #2a3038;
+}
+.round {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: #30363f;
+  padding: 9px;
+}
+.on .round {
+  background: #5e4712;
+}
+.name {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  font-size: 18px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pill {
+  position: absolute;
+  right: 14px;
+  top: 21px;
+  width: 58px;
+  height: 30px;
+  border-radius: 15px;
+  background: #4a525d;
+}
+.pill i {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: #d5dae0;
+}
+.on .pill {
+  background: #e0a020;
+}
+.on .pill i {
+  left: 31px;
+  background: #fff;
+}
+.offline .name,
+.offline .round {
+  opacity: 0.45;
+}
+.offline .pill {
+  display: none;
+}
+.status {
+  position: absolute;
+  right: 14px;
+  top: 27px;
+  font-size: 14px;
+  color: #98a1ac;
+}
+.waiting .pill {
+  opacity: 0.5;
+}
+svg {
+  display: block;
+}
+#weatherDays svg {
+  margin: 5px auto;
+}
+@media (max-width: 700px) {
+  .left,
+  .right {
+    float: none;
+    width: 100%;
+    padding: 0;
+  }
+  #monthGrid .event {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+}
+@media (min-width: 701px) and (max-height: 620px) {
+  #clock {
+    font-size: 44px;
+    line-height: 48px;
+  }
+  #weatherNow td {
+    padding-top: 6px;
+    padding-bottom: 2px;
+  }
+  #weatherDays td {
+    padding-bottom: 8px;
+  }
+  .switch {
+    height: 94px;
+    padding: 10px 14px;
+  }
+  .pill {
+    top: 17px;
+  }
+  .status {
+    top: 22px;
+  }
+}
+
+.cell {
+  position: relative;
+}
+.button.red {
+  background: #7a2a2e;
+}
+.hint {
+  color: #98a1ac;
+  font-size: 15px;
+  line-height: 21px;
+  padding: 6px 0;
+}
+#form h3 {
+  font-size: 18px;
+  font-weight: 400;
+  color: #fff;
+  padding: 20px 0 6px;
+}
+#form table td {
+  padding: 4px 8px 4px 0;
+  vertical-align: middle;
+}
+.swatch {
+  width: 46px;
+  height: 46px;
+  border-radius: 23px;
+  cursor: pointer;
+}
+.holidayName {
+  position: absolute;
+  left: 29px;
+  right: 1px;
+  top: 5px;
+  font-size: 11px;
+  line-height: 15px;
+  color: #7fc4b4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.holidayName.red,
+.banner.red {
+  color: #ff9c9c;
+}
+#monthGrid .school {
+  background: #1b2a2b;
+}
+#monthGrid .holiday .n {
+  color: #ff9c9c;
+}
+#monthGrid .today {
+  background: #222a35;
+}
+#monthGrid .today .n {
+  color: #fff;
+}
+#monthGrid .outside .holidayName {
+  opacity: 0.5;
+}
+.banner {
+  padding: 10px 20px;
+  color: #7fc4b4;
+  border-top: 1px solid #2b3038;
+  font-size: 17px;
+}
+.paletteColor {
+  float: left;
+  width: 46px;
+  height: 46px;
+  border-radius: 25px;
+  margin: 4px 10px 8px 0;
+  border: 3px solid #1d2127;
+  cursor: pointer;
+}
+.paletteColor.selected {
+  border-color: #fff;
+}
+.iconButton {
+  width: 46px;
+  height: 46px;
+  border-radius: 23px;
+  background: #30363f;
+  padding: 10px;
+  cursor: pointer;
+}
+.entry {
+  cursor: pointer;
+}
+#form select {
+  margin-bottom: 6px;
+}
+#header {
+  position: relative;
+}
+#settingsButton {
+  position: absolute;
+  right: 12px;
+  top: 14px;
+}
+#notice {
+  padding: 14px 20px;
+  color: #98a1ac;
+  line-height: 24px;
+}
+.name {
+  right: 64px;
+}
+.watts {
+  position: absolute;
+  right: 14px;
+  bottom: 13px;
+  font-size: 14px;
+  color: #98a1ac;
+}
+.offline .name {
+  right: 14px;
+}

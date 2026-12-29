@@ -9,25 +9,25 @@ import java.util.List;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
-/** Android 4.1 bis 4.4 beherrscht TLS 1.2, schaltet es aber nicht von selbst ein. Zertifikate werden normal geprueft. */
+/** Android 4.1 to 4.4 supports TLS 1.2 but does not enable it by itself. Certificates are verified as usual. */
 final class Tls12 extends SSLSocketFactory {
-    private final SSLSocketFactory innen;
+    private final SSLSocketFactory delegate;
 
-    Tls12(SSLSocketFactory innen) {
-        this.innen = innen;
+    Tls12(SSLSocketFactory delegate) {
+        this.delegate = delegate;
     }
 
-    private static Socket an(Socket s) {
+    private static Socket enable(Socket s) {
         if (s instanceof SSLSocket) {
-            List<String> kann = Arrays.asList(((SSLSocket) s).getSupportedProtocols());
-            List<String> will = new ArrayList<String>();
+            List<String> supported = Arrays.asList(((SSLSocket) s).getSupportedProtocols());
+            List<String> wanted = new ArrayList<String>();
             for (String p : new String[] {"TLSv1.1", "TLSv1.2"}) {
-                if (kann.contains(p)) {
-                    will.add(p);
+                if (supported.contains(p)) {
+                    wanted.add(p);
                 }
             }
-            if (!will.isEmpty()) {
-                ((SSLSocket) s).setEnabledProtocols(will.toArray(new String[0]));
+            if (!wanted.isEmpty()) {
+                ((SSLSocket) s).setEnabledProtocols(wanted.toArray(new String[0]));
             }
         }
         return s;
@@ -35,41 +35,41 @@ final class Tls12 extends SSLSocketFactory {
 
     @Override
     public String[] getDefaultCipherSuites() {
-        return innen.getDefaultCipherSuites();
+        return delegate.getDefaultCipherSuites();
     }
 
     @Override
     public String[] getSupportedCipherSuites() {
-        return innen.getSupportedCipherSuites();
+        return delegate.getSupportedCipherSuites();
     }
 
     @Override
     public Socket createSocket() throws IOException {
-        return an(innen.createSocket());
+        return enable(delegate.createSocket());
     }
 
     @Override
-    public Socket createSocket(Socket s, String host, int port, boolean zu) throws IOException {
-        return an(innen.createSocket(s, host, port, zu));
+    public Socket createSocket(Socket s, String host, int port, boolean autoClose) throws IOException {
+        return enable(delegate.createSocket(s, host, port, autoClose));
     }
 
     @Override
     public Socket createSocket(String host, int port) throws IOException {
-        return an(innen.createSocket(host, port));
+        return enable(delegate.createSocket(host, port));
     }
 
     @Override
     public Socket createSocket(String host, int port, InetAddress a, int p) throws IOException {
-        return an(innen.createSocket(host, port, a, p));
+        return enable(delegate.createSocket(host, port, a, p));
     }
 
     @Override
     public Socket createSocket(InetAddress host, int port) throws IOException {
-        return an(innen.createSocket(host, port));
+        return enable(delegate.createSocket(host, port));
     }
 
     @Override
     public Socket createSocket(InetAddress host, int port, InetAddress a, int p) throws IOException {
-        return an(innen.createSocket(host, port, a, p));
+        return enable(delegate.createSocket(host, port, a, p));
     }
 }

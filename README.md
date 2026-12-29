@@ -1,4 +1,4 @@
-<p align="center"><img src="bilder/icon.png" width="128" alt="OBG-Tablet Symbol: Haus mit bunten Fenstern und Schalter"></p>
+<p align="center"><img src="images/icon.png" width="128" alt="OBG-Tablet Symbol: Haus mit bunten Fenstern und Schalter"></p>
 
 # OBG-Tablet: Smarthome-Zentrale und Familienkalender für alte Android-Tablets
 
@@ -6,7 +6,7 @@ Ein altes Tablet liegt in der Schublade und ist für aktuelle Apps zu alt? Diese
 
 Sie läuft **ab Android 4.1** und steuert die Geräte **direkt im Heimnetz**, ohne Server, ohne Hersteller-Cloud, ohne Konto und ohne Werbung.
 
-![Monatsansicht mit Terminen, Wetter und Schaltern](bilder/monat.png)
+![Monatsansicht mit Terminen, Wetter und Schaltern](images/month.png)
 
 *In English: turns old Android tablets (4.1+) into a wall-mounted smart home panel and family calendar. Controls Shelly plugs and Android TV boxes locally, no server, no account. The interface is in German.*
 
@@ -32,12 +32,12 @@ Automationen, Zeitpläne für Steckdosen und Geräte anderer Hersteller unterst�
 
 | Tagesansicht | Termin anlegen |
 |---|---|
-| ![Tagesansicht](bilder/tag.png) | ![Termin mit Alarm und Erinnerung](bilder/termin.png) |
+| ![Tagesansicht](images/day.png) | ![Termin mit Alarm und Erinnerung](images/entry.png) |
 
 <details>
 <summary>Einstellungen ansehen</summary>
 
-![Einstellungen mit Personen, Schaltern, Wetter und Bundesland](bilder/einstellungen.png)
+![Einstellungen mit Personen, Schaltern, Wetter und Bundesland](images/settings.png)
 
 </details>
 
@@ -97,44 +97,44 @@ Unter Ubuntu 24.04, ohne Android Studio:
 sudo apt install aapt dalvik-exchange apksigner zipalign libandroid-23-java openjdk-17-jdk-headless
 git clone https://github.com/Cheeches/OBG-Tablet.git
 cd OBG-Tablet
-./bauen.sh
+./build.sh
 ```
 
-Das Ergebnis ist `OBG-Tablet.apk`. Beim ersten Mal entsteht dabei dein eigener Signaturschlüssel `schluessel.jks`. **Bewahre ihn auf und veröffentliche ihn nicht:** Android nimmt Updates nur mit demselben Schlüssel an. Um von der fertigen APK auf deine eigene zu wechseln, musst du die App deshalb erst deinstallieren. Dabei gehen die Daten in der App verloren, die Sicherungen im Ordner `Familienkalender` bleiben liegen und lassen sich zurückholen.
+Das Ergebnis ist `OBG-Tablet.apk`. Beim ersten Mal entsteht dabei dein eigener Signaturschlüssel `keystore.jks`. **Bewahre ihn auf und veröffentliche ihn nicht:** Android nimmt Updates nur mit demselben Schlüssel an. Um von der fertigen APK auf deine eigene zu wechseln, musst du die App deshalb erst deinstallieren. Dabei gehen die Daten in der App verloren, die Sicherungen im Ordner `OBG-Tablet` bleiben liegen und lassen sich zurückholen.
 
-GitHub baut die APK außerdem bei jeder Änderung selbst, zu finden unter **Actions** bei den Artefakten. Ohne hinterlegten Schlüssel (`SCHLUESSEL_BASE64` und `SCHLUESSEL_KENNWORT` als Secrets) ist sie nur zum Testen gedacht.
+GitHub baut die APK außerdem bei jeder Änderung selbst, zu finden unter **Actions** bei den Artefakten. Ohne hinterlegten Schlüssel (`KEYSTORE_BASE64` und `KEYSTORE_PASSWORD` als Secrets) ist sie nur zum Testen gedacht.
 
 ### Aufbau
 
 | Ordner | Inhalt |
 |---|---|
-| `oberflaeche/` | Kalender, Wetter und Einstellungen als HTML, CSS und bewusst altes JavaScript (ES5) |
+| `ui/` | Kalender, Wetter und Einstellungen als HTML, CSS und bewusst altes JavaScript (ES5) |
 | `src/` | Android-Teil in Java: Speichern, Netzwerk, Alarme, Verbindung zur TV-Box |
-| `daten/ferien.js` | Schulferien aller Bundesländer |
-| `werkzeuge/` | Skripte für Oberfläche, Feriendaten, Symbol und Screenshots |
+| `data/school-holidays.js` | Schulferien aller Bundesländer |
+| `tools/` | Skripte für Oberfläche, Feriendaten, Symbol und Screenshots |
 | `tests/` | automatische Prüfung der Oberfläche |
 
 Tests starten:
 
 ```bash
 pip install playwright && playwright install chromium
-python3 werkzeuge/oberflaeche.py
-python3 tests/oberflaeche_test.py
+python3 tools/build_ui.py
+python3 tests/ui_test.py
 ```
 
-Feriendaten auffrischen: siehe Kopf von [`werkzeuge/ferien.py`](werkzeuge/ferien.py).
+Feriendaten auffrischen: siehe Kopf von [`tools/school_holidays.py`](tools/school_holidays.py).
 
 ## Mitmachen
 
-Fehler gefunden oder eine Idee? Eröffne gern ein Issue oder einen Pull Request. Wichtig ist nur: Alles muss auf Android 4.1 laufen, also kein modernes JavaScript und kein Flexbox oder Grid.
+Fehler gefunden oder eine Idee? Eröffne gern ein Issue oder einen Pull Request. Wichtig ist nur: Alles muss auf Android 4.1 laufen, also kein modernes JavaScript und kein Flexbox oder Grid. Namen und Kommentare im Code sind englisch, die Texte der Oberfläche deutsch.
 
 ## Lizenz
 
-[MIT](LICENSE), © 2026 Cheeches. Du darfst den Code nutzen, ändern und weitergeben, solange der Lizenzhinweis erhalten bleibt. Ausgenommen ist `daten/ferien.js`, dafür gilt die ODbL (siehe unten).
+[MIT](LICENSE), © 2026 Cheeches. Du darfst den Code nutzen, ändern und weitergeben, solange der Lizenzhinweis erhalten bleibt. Ausgenommen ist `data/school-holidays.js`, dafür gilt die ODbL (siehe unten).
 
 ## Datenquellen
 
 - Wetter: [Open-Meteo](https://open-meteo.com/), CC BY 4.0
-- Schulferien: enthält Informationen aus der [OpenHolidays-Datenbank](https://github.com/openpotato/openholidaysapi.data), verfügbar unter der [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Das gilt auch für `daten/ferien.js`.
+- Schulferien: enthält Informationen aus der [OpenHolidays-Datenbank](https://github.com/openpotato/openholidaysapi.data), verfügbar unter der [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Das gilt auch für `data/school-holidays.js`.
 
 Shelly, Mi Box und Android sind Marken ihrer jeweiligen Inhaber. Dieses Projekt steht in keiner Verbindung zu ihnen.
