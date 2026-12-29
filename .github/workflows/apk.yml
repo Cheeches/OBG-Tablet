@@ -1,0 +1,36 @@
+name: APK bauen
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeuge installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt dalvik-exchange apksigner zipalign libandroid-23-java openjdk-17-jdk-headless
+      # Ohne diese Secrets entsteht ein Wegwerf-Schluessel: gut zum Testen, aber nicht als Update ueber eine andere APK installierbar
+      - name: Signaturschluessel bereitstellen
+        env:
+          SCHLUESSEL_BASE64: ${{ secrets.SCHLUESSEL_BASE64 }}
+        run: if [ -n "$SCHLUESSEL_BASE64" ]; then echo "$SCHLUESSEL_BASE64" | base64 -d > schluessel.jks; fi
+      - name: Bauen
+        env:
+          SCHLUESSEL_KENNWORT: ${{ secrets.SCHLUESSEL_KENNWORT }}
+        run: KENNWORT="${SCHLUESSEL_KENNWORT:-familie}" ./bauen.sh
+      - name: Oberflaeche testen
+        run: |
+          pip install --break-system-packages playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/oberflaeche_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OBG-Tablet
+          path: OBG-Tablet.apk

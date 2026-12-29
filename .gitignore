@@ -1,0 +1,7 @@
+bau/
+*.jks
+*.keystore
+*.idsig
+assets/index.html
+__pycache__/
+/OBG-Tablet.apk

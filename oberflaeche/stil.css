@@ -1,0 +1,87 @@
+*{margin:0;padding:0;-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+html,body{background:#111418;color:#e4e7ea;font-family:Roboto,"Droid Sans",Arial,sans-serif;font-size:18px;-webkit-user-select:none;-moz-user-select:none;user-select:none}
+#alles{padding:14px 14px 0}
+.karte{background:#1d2127;border:1px solid #2b3038;border-radius:14px;margin-bottom:14px;overflow:hidden}
+.links{float:left;width:62%;padding-right:7px}
+.rechts{float:left;width:38%;padding-left:7px}
+#kopf{padding:8px 20px 12px}
+#uhr{font-size:58px;line-height:64px;font-weight:300;color:#fff}
+#datum{font-size:18px;color:#aab2bc}
+#warnung,#fehler{display:none;border-radius:14px;padding:12px 18px;margin-bottom:14px;font-size:17px}
+#warnung{background:#5b4300;color:#ffe2a0}
+#fehler{background:#5a1f22;color:#ffd4d4}
+table{width:100%;border-collapse:collapse}
+#leiste td{height:56px;vertical-align:middle;white-space:nowrap}
+.kn{display:inline-block;min-width:46px;height:42px;line-height:42px;padding:0 14px;border-radius:21px;background:#2b313a;color:#fff;text-align:center;font-size:17px;cursor:pointer}
+.kn.blau{background:#2f8fe0}
+.mt{font-size:22px;color:#fff;padding:0 10px}
+.leg{text-align:right;padding-right:16px;font-size:15px;color:#c3cad2}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:6px;margin:0 5px 0 12px}
+#blatt{table-layout:fixed}
+#blatt th{font-size:14px;font-weight:400;color:#98a1ac;padding:2px 0 6px}
+#blatt td{border-top:1px solid #2b3038;border-left:1px solid #2b3038;vertical-align:top;padding:3px;cursor:pointer}
+#blatt td.e{border-left:0}
+#blatt .n{width:26px;height:24px;line-height:24px;text-align:center;font-size:15px;color:#e4e7ea;border-radius:12px}
+#blatt .aus .n{color:#5f6873}#blatt .aus .ev{opacity:.4}
+#blatt .heu{background:#222a35}#blatt .heu .n{background:#2f8fe0;color:#fff}
+.zelle{overflow:hidden}
+.ev{height:18px;line-height:18px;margin-top:2px;padding:0 5px;border-radius:4px;font-size:13px;color:#14171b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mehr{font-size:12px;line-height:15px;color:#98a1ac;padding-left:5px}
+.termin td{padding:9px 0;vertical-align:middle;border-top:1px solid #2b3038}
+.termin .z{width:116px;padding-left:20px;font-size:19px;color:#fff}
+.termin .z span{display:block;font-size:14px;color:#98a1ac}
+.termin .s{width:18px}.strich{width:5px;height:42px;border-radius:3px}
+.termin .t{font-size:20px;padding-right:18px}
+.termin .t span{display:block;font-size:14px;color:#98a1ac}
+.leer{padding:26px 20px 30px;color:#98a1ac}
+#form{padding:4px 20px 20px}
+#form label{display:block;font-size:15px;color:#98a1ac;padding:14px 0 6px}
+#form input{width:100%;height:48px;padding:0 14px;font-size:20px;color:#fff;background:#12161b;border:1px solid #454d58;border-radius:10px;-webkit-user-select:text;-moz-user-select:text;user-select:text}
+#form select{height:46px;font-size:19px;color:#fff;background:#12161b;border:1px solid #454d58;border-radius:8px;padding:0 8px}
+.pers{display:inline-block;height:46px;line-height:42px;padding:0 20px;margin:0 10px 6px 0;border:2px solid #444;border-radius:23px;font-size:18px;color:#e4e7ea;cursor:pointer}
+.zeile{padding-top:18px}
+#ff{color:#ffb4b4;padding-top:10px;min-height:20px}
+#wjetzt td{padding:14px 0 8px 18px;vertical-align:middle}
+#wjetzt .g{font-size:46px;font-weight:300;color:#fff;text-align:right;padding-right:20px}
+#wjetzt .x{font-size:20px}
+#wtage td{width:25%;text-align:center;padding:4px 0 14px;font-size:16px;color:#aab2bc}
+#wtage b{color:#fff;font-weight:400}
+.kachel{float:left;width:50%;padding:0 7px 14px 0}
+.kachel.r{padding:0 0 14px 7px}
+.knopf{height:104px;padding:14px;border:1px solid #2b3038;border-radius:14px;background:#1d2127;position:relative;cursor:pointer}
+.knopf.druck{background:#2a3038}
+.rund{width:44px;height:44px;border-radius:22px;background:#30363f;padding:9px}
+.an .rund{background:#5e4712}
+.name{position:absolute;left:14px;right:14px;bottom:12px;font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pille{position:absolute;right:14px;top:21px;width:58px;height:30px;border-radius:15px;background:#4a525d}
+.pille i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#d5dae0}
+.an .pille{background:#e0a020}.an .pille i{left:31px;background:#fff}
+.weg .name,.weg .rund{opacity:.45}
+.weg .pille{display:none}
+.stat{position:absolute;right:14px;top:27px;font-size:14px;color:#98a1ac}
+.wartet .pille{opacity:.5}
+svg{display:block}
+#wtage svg{margin:5px auto}
+@media (max-width:700px){.links,.rechts{float:none;width:100%;padding:0}#blatt .ev{font-size:11px;padding:0 3px}}
+@media (min-width:701px) and (max-height:620px){#uhr{font-size:44px;line-height:48px}#wjetzt td{padding-top:6px;padding-bottom:2px}#wtage td{padding-bottom:8px}.knopf{height:94px;padding:10px 14px}.pille{top:17px}.stat{top:22px}}
+
+.zelle{position:relative}
+.kn.rot{background:#7a2a2e}
+.hin{color:#98a1ac;font-size:15px;line-height:21px;padding:6px 0}
+#form h3{font-size:18px;font-weight:400;color:#fff;padding:20px 0 6px}
+#form table td{padding:4px 8px 4px 0;vertical-align:middle}
+.farb{width:46px;height:46px;border-radius:23px;cursor:pointer}
+.fn{position:absolute;left:29px;right:1px;top:5px;font-size:11px;line-height:15px;color:#7fc4b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn.rot,.band.rot{color:#ff9c9c}
+#blatt .fer{background:#1b2a2b}#blatt .fei .n{color:#ff9c9c}#blatt .heu{background:#222a35}#blatt .heu .n{color:#fff}
+#blatt .aus .fn{opacity:.5}
+.band{padding:10px 20px;color:#7fc4b4;border-top:1px solid #2b3038;font-size:17px}
+.pf{float:left;width:46px;height:46px;border-radius:25px;margin:4px 10px 8px 0;border:3px solid #1d2127;cursor:pointer}
+.pf.da{border-color:#fff}
+.sym{width:46px;height:46px;border-radius:23px;background:#30363f;padding:10px;cursor:pointer}
+.termin{cursor:pointer}
+#form select{margin-bottom:6px}
+#kopf{position:relative}#zahn{position:absolute;right:12px;top:14px}
+#ofuss{padding:14px 20px;color:#98a1ac;line-height:24px}
+.name{right:64px}.watt{position:absolute;right:14px;bottom:13px;font-size:14px;color:#98a1ac}
+.weg .name{right:14px}
