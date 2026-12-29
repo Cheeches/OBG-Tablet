@@ -330,9 +330,22 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void testAlarm() {
-            AlarmReceiver.show(getApplicationContext(),
-                    AlarmEntry.parse("0\t1\t#4aa8f5\tTestalarm\tLautstärke mit den Tasten am Tablet einstellen"));
+        public void testAlarm(String title, String text) {
+            AlarmReceiver.show(getApplicationContext(), AlarmEntry.parse("0\t1\t#4aa8f5\t" + title + "\t" + text));
+        }
+
+        /** Language of the device, for example "de". */
+        @JavascriptInterface
+        public String language() {
+            String code = Locale.getDefault().getLanguage();
+            return code.equals("no") ? "nb" : code;
+        }
+
+        /** Button texts for the alarm screen, which has to work without this page. */
+        @JavascriptInterface
+        public void setLabels(String dismiss, String snooze) {
+            getSharedPreferences("labels", MODE_PRIVATE).edit()
+                    .putString("dismiss", dismiss).putString("snooze", snooze).apply();
         }
 
         @JavascriptInterface

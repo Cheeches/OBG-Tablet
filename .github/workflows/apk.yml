@@ -30,6 +30,7 @@ jobs:
           pip install --break-system-packages playwright
           python3 -m playwright install --with-deps chromium
           python3 tests/ui_test.py
+          python3 tests/language_test.py
       - uses: actions/upload-artifact@v4
         with:
           name: OBG-Tablet

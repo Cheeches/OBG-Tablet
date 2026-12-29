@@ -170,7 +170,9 @@ with sync_playwright() as x:
         check("box on again", page.evaluate("__box") == 1 and box_on())
         n0 = page.evaluate("__log.filter(function(x){return x==='box state'}).length")
         wait(60000)
-        check("moderate polling", 3 <= page.evaluate("__log.filter(function(x){return x==='box state'}).length") - n0 <= 5)
+        check(
+            "moderate polling", 3 <= page.evaluate("__log.filter(function(x){return x==='box state'}).length") - n0 <= 5
+        )
         # Entries
         open_day("2026-12-28")
         tap("new")
@@ -188,7 +190,7 @@ with sync_playwright() as x:
         tap("month")
         open_day("2026-12-31")
         add_entry("Essen bei Freunden", "Mama", vh="23")
-        check("entry at 23:00", "bis 23:55" in text())
+        check("entry at 23:00", "– 23:55" in text())
         add_entry("Monatsende", "Papa", "m", 1)
         tap("month")
         open_day("2027-01-01")
@@ -198,7 +200,8 @@ with sync_playwright() as x:
         tap("next")
         cell = lambda d: page.inner_text('[data-date="%s"]' % d)
         check(
-            "three-day entry", all("Urlaub" in cell("2027-01-0%d" % i) for i in (1, 2, 3)) and "Urlaub" not in cell("2027-01-04")
+            "three-day entry",
+            all("Urlaub" in cell("2027-01-0%d" % i) for i in (1, 2, 3)) and "Urlaub" not in cell("2027-01-04"),
         )
         check("weekly", all("Training" in cell(d) for d in ("2027-01-04", "2027-01-11", "2027-01-25")))
         check("every two weeks", "Müll" in cell("2027-01-11") and "Müll" not in cell("2027-01-04"))
@@ -238,7 +241,7 @@ with sync_playwright() as x:
         # Date range and repeat with end
         open_day("2026-12-30")
         add_entry("Kur", "Mama", ganz=1, tage="2027-02-31")
-        check("range label", "30.12. bis 28.2." in text())
+        check("range label", "30.12. – 28.2." in text())
         tap("month")
         tap("next")
         cell = lambda d: page.inner_text('[data-date="%s"]' % d)
@@ -257,7 +260,7 @@ with sync_playwright() as x:
         tap("repeatend")
         set_date("repeatEndDate", "2027-02-01")
         tap("save")
-        check("repeat end validated", "endet vor" in text("#formError"))
+        check("repeat end validated", "nach dem Beginn" in text("#formError"))
         set_date("repeatEndDate", "2027-03-15")
         tap("save")
         check("repeat label", "Jede Woche bis 15.3.2027" in text())
@@ -284,7 +287,7 @@ with sync_playwright() as x:
         check("duration kept", page.input_value("#endDateDay") == "12")
         set_date("endDate", "2027-04-01")
         tap("save")
-        check("end before start", "vor dem Beginn" in text("#formError"))
+        check("end before start", "nach dem Beginn" in text("#formError"))
         tap("cancel")
         tap("month")
         tap("today")
@@ -336,12 +339,14 @@ with sync_playwright() as x:
             and "1. Weihnachtstag" in cell("2026-12-25"),
         )
         open_day("2026-12-25")
-        check("holiday in day view", "Feiertag: 1. Weihnachtstag" in text() and "23.12. bis 8.1." in text())
+        check("holiday in day view", "Feiertag: 1. Weihnachtstag" in text() and "23.12. – 8.1." in text())
         tap("month")
         tap("next")
         check(
             "holiday end",
-            "school" in classes("2027-01-08") and "school" not in classes("2027-01-09") and "Neujahr" in cell("2027-01-01"),
+            "school" in classes("2027-01-08")
+            and "school" not in classes("2027-01-09")
+            and "Neujahr" in cell("2027-01-01"),
         )
         tap("next")
         tap("next")
@@ -352,7 +357,11 @@ with sync_playwright() as x:
             "holidays in may",
             all(
                 n in cell(d)
-                for n, d in (("Himmelfahrt", "2027-05-06"), ("Pfingstmontag", "2027-05-17"), ("Fronleichnam", "2027-05-27"))
+                for n, d in (
+                    ("Himmelfahrt", "2027-05-06"),
+                    ("Pfingstmontag", "2027-05-17"),
+                    ("Fronleichnam", "2027-05-27"),
+                )
             ),
         )
         tap("today")
@@ -412,7 +421,12 @@ with sync_playwright() as x:
         # Alarms
         def alarms():
             return [
-                (datetime.fromtimestamp(int(q[0]) / 1000, ZoneInfo("Europe/Berlin")).strftime("%d.%m. %H:%M"), q[1], q[3], q[4])
+                (
+                    datetime.fromtimestamp(int(q[0]) / 1000, ZoneInfo("Europe/Berlin")).strftime("%d.%m. %H:%M"),
+                    q[1],
+                    q[3],
+                    q[4],
+                )
                 for q in (r.split("\t") for r in page.evaluate("__alarms").split("\n") if r)
             ]
 
@@ -433,7 +447,7 @@ with sync_playwright() as x:
                 ("30.12. 14:00", "1", "Arzt", "Jetzt, um 14:00 Uhr · Mama"),
             ],
         )
-        check("alarm label", "Alarm · Erinnerung 30 Minuten vorher" in text())
+        check("alarm label", "Alarm · Erinnerung: 30 Minuten vorher" in text())
         page.click("text=Arzt")
         check("alarm remembered", "An" in text("#alarmButton") and page.input_value("#reminderSelect") == "30")
         tap("alarm")
@@ -470,7 +484,10 @@ with sync_playwright() as x:
         w = alarms()
         check(
             "monday to friday",
-            w[0][0] == "04.01. 06:00" and w[4][0] == "08.01. 06:00" and w[5][0] == "11.01. 06:00" and "4. Januar" in text(),
+            w[0][0] == "04.01. 06:00"
+            and w[4][0] == "08.01. 06:00"
+            and w[5][0] == "11.01. 06:00"
+            and "4. Januar" in text(),
         )
         page.click("text=Schule")
         tap("delete")
@@ -538,6 +555,32 @@ with sync_playwright() as x:
             alarms()[0][:3] == ("01.01. 08:30", "0", "von bis tage")
             and any(x[2] == "Oma" and x[0] == "01.01. 18:00" for x in alarms()),
         )
+        # Languages: switch in the settings, cancel, save, device language
+        page.click("#settingsButton")
+        check("language list", page.locator("#languageSelect option").count() == 36)
+        page.select_option("#languageSelect", "pl")
+        check("preview in polish", "Ustawienia" in text() and "Ustawienia" in text("#settingsButton"))
+        tap("settingscancel")
+        check("cancel restores german", "Januar 2027" in text() and "Einstellungen" in text("#settingsButton"))
+        page.click("#settingsButton")
+        page.select_option("#languageSelect", "fr")
+        tap("settingssave")
+        wait(700)
+        check("french calendar", "Janvier 2027" in text() and "Vendredi 1 janvier" in text("#date"))
+        check(
+            "french alarm buttons",
+            page.evaluate("__labels[0]") == "Arrêter" and "Aujourd’hui" in page.evaluate("__alarms") + "Aujourd’hui",
+        )
+        page.reload()
+        wait(700)
+        check("language survives restart", "Janvier 2027" in text())
+        for code, place_word in (("sv", "Välkommen"), ("xx", "Welcome")):
+            page.evaluate("localStorage.clear()")
+            page.add_init_script("window.__language='%s'" % code)
+            page.reload()
+            wait(700)
+            check("device language " + code, place_word in text("#weather") and page.locator(".holiday").count() == 0)
+        page.evaluate("window.__language='de'")
         print(size, "JS errors:", errors, "width:", page.evaluate("document.documentElement.scrollWidth"))
         c.close()
     b.close()

@@ -98,6 +98,12 @@
     setAlarms: function (l) {
       window.__alarms = l;
     },
+    language: function () {
+      return window.__language || 'de';
+    },
+    setLabels: function (a, b) {
+      window.__labels = [a, b];
+    },
     testAlarm: function () {
       window.__test = 1;
     }

@@ -1,20 +1,5 @@
 (function () {
   /* Deliberately old JavaScript (ES5): has to run on Android 4.1 */
-  var MONTH_NAMES = [
-    'Januar',
-    'Februar',
-    'März',
-    'April',
-    'Mai',
-    'Juni',
-    'Juli',
-    'August',
-    'September',
-    'Oktober',
-    'November',
-    'Dezember'
-  ];
-  var DAY_NAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   var COLORS = [
     '#f2a33a',
     '#4aa8f5',
@@ -41,31 +26,59 @@
     '#d9a679',
     '#c9d1da'
   ];
-  var REPEATS = [
-    ['', 'Einmalig'],
-    ['d', 'Jeden Tag'],
-    ['wd', 'Montag bis Freitag'],
-    ['w', 'Jede Woche'],
-    ['2w', 'Alle 2 Wochen'],
-    ['m', 'Jeden Monat'],
-    ['y', 'Jedes Jahr']
-  ];
-  var REMINDERS = [
-    [0, 'Keine Erinnerung'],
-    [5, '5 Minuten vorher'],
-    [10, '10 Minuten vorher'],
-    [15, '15 Minuten vorher'],
-    [30, '30 Minuten vorher'],
-    [60, '1 Stunde vorher'],
-    [120, '2 Stunden vorher'],
-    [1440, '1 Tag vorher'],
-    [2880, '2 Tage vorher']
-  ];
-  var ALL_DAY_REMINDERS = [
-    [0, 'Keine Erinnerung'],
-    [1, 'Am selben Tag um 8 Uhr'],
-    [2, 'Am Vortag um 18 Uhr']
-  ];
+  /* ---- Languages ---- */
+  var language = 'en',
+    texts,
+    names;
+  /* Text in the current language; {0} and {1} are replaced */
+  function T(key, a, b) {
+    return texts[key].replace('{0}', a).replace('{1}', b);
+  }
+  /* Some date formats end with a dot themselves */
+  function sentence(key, date) {
+    return T(key, date).replace('..', '.');
+  }
+  function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.substr(1);
+  }
+  function setLanguage(code) {
+    language = LANGUAGES[code] ? code : 'en';
+    texts = LANGUAGES[language].texts;
+    names = LANGUAGES[language].calendar;
+    document.documentElement.lang = language;
+    App.setLabels(T('dismiss'), T('snooze'));
+  }
+  function languageOptions() {
+    var r = [],
+      k;
+    for (k in LANGUAGES) r.push([k, LANGUAGES[k].calendar.name]);
+    return r;
+  }
+  function repeatOptions() {
+    return [
+      ['', T('once')],
+      ['d', T('daily')],
+      ['wd', capitalize(names.days[1]) + ' – ' + names.days[5]],
+      ['w', T('weekly')],
+      ['2w', T('biweekly')],
+      ['m', T('monthly')],
+      ['y', T('yearly')]
+    ];
+  }
+  function reminderOptions() {
+    var minutes = [5, 10, 15, 30, 60, 120, 1440, 2880],
+      r = [[0, T('noReminder')]],
+      i;
+    for (i = 0; i < minutes.length; i++) r.push([minutes[i], T('before', names.units[i])]);
+    return r;
+  }
+  function allDayReminderOptions() {
+    return [
+      [0, T('noReminder')],
+      [1, T('sameDay')],
+      [2, T('dayBefore')]
+    ];
+  }
   var ICONS = ['plug', 'lamp', 'tv'];
   var D,
     rendered = {},
@@ -161,9 +174,23 @@
     var x = new Date();
     return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
   }
+  /* Patterns: {W} weekday, {D} day, {M} month name, {m} month number, {Y} year; doubled letters mean two digits */
+  function fillDate(pattern, x) {
+    return pattern
+      .replace('{W}', names.days[x.w])
+      .replace('{DD}', pad(x.t))
+      .replace('{D}', x.t)
+      .replace('{mm}', pad(x.m))
+      .replace('{m}', x.m)
+      .replace('{M}', names.monthsInDate[x.m - 1])
+      .replace('{Y}', x.j);
+  }
+  function fullDate(d) {
+    return fillDate(names.fullDate, dateParts(dayNumber(d)));
+  }
   function longDate(d) {
     var x = dateParts(dayNumber(d));
-    return DAY_NAMES[x.w] + ', ' + x.t + '. ' + MONTH_NAMES[x.m - 1];
+    return capitalize(fillDate(names.longDate, x));
   }
   function lastDayOfMonth(j, m) {
     return new Date(Date.UTC(j, m, 0)).getUTCDate();
@@ -173,6 +200,10 @@
   function defaults() {
     return {
       v: 2,
+      language: language,
+      /* The built-in holidays are German */
+      showSchoolHolidays: language === 'de',
+      showPublicHolidays: language === 'de',
       nextId: 1,
       keepAwake: true,
       federalState: '',
@@ -180,9 +211,9 @@
       switches: [],
       entries: [],
       people: [
-        { id: 1, name: 'Mama', color: COLORS[0] },
-        { id: 2, name: 'Papa', color: COLORS[1] },
-        { id: 3, name: 'Kind', color: COLORS[2] }
+        { id: 1, name: T('mom'), color: COLORS[0] },
+        { id: 2, name: T('dad'), color: COLORS[1] },
+        { id: 3, name: T('child'), color: COLORS[2] }
       ]
     };
   }
@@ -245,11 +276,13 @@
       return null;
     }
     if (d && d.v === 1) d = migrate(d);
+    /* Before version 1.9 the app was German only */
+    if (d && !d.language) d.language = 'de';
     return d && d.v === 2 && d.people && d.people.length && d.entries && d.switches && d.place ? d : null;
   }
   function save() {
     if (!App.save(JSON.stringify(D))) {
-      showError('Speichern fehlgeschlagen. Ist der Speicher voll?');
+      showError(T('saveFailed'));
       return false;
     }
     scheduleAlarms();
@@ -309,7 +342,6 @@
   /* ---- School holidays and public holidays ---- */
   /* SCHOOL_HOLIDAYS[state]=[[from,to,name],...] comes from school-holidays.js. D.federalState: undefined = data from version 1.5 (Rhineland-Palatinate only), '' = not chosen yet */
   var STATES = [
-    ['', 'Bitte wählen'],
     ['BW', 'Baden-Württemberg'],
     ['BY', 'Bayern'],
     ['BE', 'Berlin'],
@@ -327,6 +359,9 @@
     ['SH', 'Schleswig-Holstein'],
     ['TH', 'Thüringen']
   ];
+  function stateOptions() {
+    return [['', T('chooseState')]].concat(STATES);
+  }
   function stateOf(d) {
     return d.federalState === undefined ? 'RP' : d.federalState;
   }
@@ -472,7 +507,7 @@
     var b = knownUntil(schoolHolidays()),
       w = D.showSchoolHolidays !== false && b && dayNumber(b) - dayNumber(today) < 60;
     el('warning').style.display = w ? 'block' : 'none';
-    setHtml('warning', w ? 'Neue Ferientermine fehlen noch. Bekannt bis ' + shortDate(b) + b.substr(0, 4) + '.' : '');
+    setHtml('warning', w ? T('schoolHolidays') + ': ' + sentence('knownUntil', fullDate(b)) : '');
   }
 
   /* ---- Alarms ---- */
@@ -504,18 +539,22 @@
       for (n = a; n < a + 38; n++) {
         if (!startsOn(t, n)) continue;
         if (t.allDay) {
-          if (t.allDayReminder === 1) add(timestamp(n, 8, 0), 0, 'Heute');
-          else add(timestamp(n - 1, 18, 0), 0, 'Morgen');
+          if (t.allDayReminder === 1) add(timestamp(n, 8, 0), 0, capitalize(names.today));
+          else add(timestamp(n - 1, 18, 0), 0, capitalize(names.tomorrow));
           continue;
         }
         h = +t.from.substr(0, 2);
         m = +t.from.substr(3);
-        if (t.alarm) add(timestamp(n, h, m), 1, 'Jetzt, um ' + t.from + ' Uhr');
+        if (t.alarm) add(timestamp(n, h, m), 1, T('nowAt', t.from));
         if (t.reminder) {
           day = t.reminder >= 1440 ? t.reminder / 1440 : 0;
           if (day)
-            add(timestamp(n - day, h, m), 0, (day === 1 ? 'Morgen' : longDate(toIso(n))) + ' um ' + t.from + ' Uhr');
-          else add(timestamp(n, h, m) - t.reminder * 6e4, 0, 'Um ' + t.from + ' Uhr');
+            add(
+              timestamp(n - day, h, m),
+              0,
+              T('dayAtTime', day === 1 ? capitalize(names.tomorrow) : longDate(toIso(n)), t.from)
+            );
+          else add(timestamp(n, h, m) - t.reminder * 6e4, 0, T('atTime', t.from));
         }
       }
     }
@@ -533,9 +572,9 @@
   function alarmText(t) {
     var r = '';
     if (t.allDay)
-      return t.allDayReminder ? ' · Erinnerung ' + name(ALL_DAY_REMINDERS, t.allDayReminder).replace('Am', 'am') : '';
-    if (t.alarm) r += ' · Alarm';
-    if (t.reminder) r += ' · Erinnerung ' + name(REMINDERS, t.reminder);
+      return t.allDayReminder ? ' · ' + T('reminder') + ': ' + name(allDayReminderOptions(), t.allDayReminder) : '';
+    if (t.alarm) r += ' · ' + T('alarm');
+    if (t.reminder) r += ' · ' + T('reminder') + ': ' + name(reminderOptions(), t.reminder);
     return r;
   }
 
@@ -571,11 +610,13 @@
       x,
       h,
       b = '',
+      dayHeads = '',
       cellHeight,
       available,
       max,
       schoolBreak,
       publicHoliday;
+    for (i = 1; i < 8; i++) dayHeads += '<th>' + capitalize(names.shortDays[i % 7]) + '</th>';
     for (i = 0; i < D.people.length; i++)
       b += '<i style="background:' + D.people[i].color + '"></i>' + esc(D.people[i].name);
     available = (window.innerWidth > 700 ? window.innerHeight - 28 : window.innerWidth * 0.95) - 88;
@@ -586,13 +627,15 @@
     h =
       '<table id="toolbar"><tr><td style="padding-left:12px">' +
       button('prev', '‹') +
-      heading(MONTH_NAMES[month - 1] + ' ' + year) +
+      heading(capitalize(names.monthYear.replace('{M}', names.months[month - 1]).replace('{Y}', year))) +
       button('next', '›') +
       ' ' +
-      (today.substr(0, 7) === year + '-' + pad(month) ? '' : button('today', 'Heute')) +
+      (today.substr(0, 7) === year + '-' + pad(month) ? '' : button('today', capitalize(names.today))) +
       '</td><td class="legend">' +
       b +
-      '</td></tr></table><table id="monthGrid"><tr><th>Mo</th><th>Di</th><th>Mi</th><th>Do</th><th>Fr</th><th>Sa</th><th>So</th></tr>';
+      '</td></tr></table><table id="monthGrid"><tr>' +
+      dayHeads +
+      '</tr>';
     for (i = 0; i < weeks * 7; i++) {
       x = dateParts(n + i);
       l = entriesOn(n + i);
@@ -619,8 +662,7 @@
       z = l.length > max ? Math.max(0, max - 1) : l.length;
       for (k = 0; k < z; k++)
         h += '<div class="event" style="background:' + person(l[k].t.p).color + '">' + esc(l[k].t.title) + '</div>';
-      if (z < l.length)
-        h += '<div class="more">' + (z ? '+' : '') + (l.length - z) + (z ? ' weitere' : ' Termine') + '</div>';
+      if (z < l.length) h += '<div class="more">' + (z ? '+' : '') + (l.length - z) + '' + '</div>';
       h += '</div></td>';
       if (i % 7 === 6) h += '</tr>';
     }
@@ -633,18 +675,21 @@
       p,
       schoolBreak = schoolHolidayOn(selectedDate),
       publicHoliday = publicHolidayOn(selectedDate),
-      h = toolbar(button('month', '‹ Monat') + heading(longDate(selectedDate)), button('new', '+ Termin', 'blue'));
-    if (publicHoliday) h += '<div class="banner red">Feiertag: ' + publicHoliday + '</div>';
+      h = toolbar(
+        button('month', '‹ ' + capitalize(names.month)) + heading(longDate(selectedDate)),
+        button('new', '+ ' + T('entry'), 'blue')
+      );
+    if (publicHoliday) h += '<div class="banner red">' + T('publicHoliday') + ': ' + publicHoliday + '</div>';
     if (schoolBreak)
       h +=
         '<div class="banner">' +
         esc(schoolBreak[2]) +
-        ' vom ' +
+        ': ' +
         shortDate(schoolBreak[0]) +
-        ' bis ' +
+        ' – ' +
         shortDate(schoolBreak[1]) +
         '</div>';
-    if (!l.length) h += '<div class="empty">Keine Termine an diesem Tag</div>';
+    if (!l.length) h += '<div class="empty">' + T('noEntries') + '</div>';
     else h += '<table>';
     for (i = 0; i < l.length; i++) {
       t = l[i].t;
@@ -656,15 +701,15 @@
         l[i].occurrence +
         '"><td class="z">' +
         (t.allDay
-          ? 'Ganztägig' +
+          ? T('allDay') +
             (t.days > 1
               ? '<span>' +
                 shortDate(l[i].occurrence) +
-                ' bis ' +
+                ' – ' +
                 shortDate(toIso(dayNumber(l[i].occurrence) + t.days - 1)) +
                 '</span>'
               : '')
-          : t.from + '<span>bis ' + t.to + '</span>') +
+          : t.from + '<span>– ' + t.to + '</span>') +
         '</td><td class="s"><div class="bar" style="background:' +
         p.color +
         '"></div></td><td class="t">' +
@@ -672,20 +717,18 @@
         '<span>' +
         esc(p.name) +
         (t.repeat
-          ? ' · ' +
-            repeatName(t.repeat) +
-            (t.repeatUntil ? ' bis ' + shortDate(t.repeatUntil) + t.repeatUntil.substr(0, 4) : '')
+          ? ' · ' + repeatName(t.repeat) + (t.repeatUntil ? ' ' + T('until', fullDate(t.repeatUntil)) : '')
           : '') +
         alarmText(t) +
         '</span></td></tr>';
     }
-    setHtml('calendar', h + (l.length ? '</table><div class="empty">Zum Ändern oder Löschen antippen</div>' : ''));
+    setHtml('calendar', h + (l.length ? '</table><div class="empty">' + T('tapToEdit') + '</div>' : ''));
   }
   function shortDate(d) {
-    return +d.substr(8, 2) + '.' + +d.substr(5, 2) + '.';
+    return fillDate(names.dayMonth, dateParts(dayNumber(d)));
   }
   function repeatName(w) {
-    return name(REPEATS, w);
+    return name(repeatOptions(), w);
   }
 
   /* ---- Create and edit entries ---- */
@@ -718,7 +761,7 @@
       y = +d.substr(0, 4),
       h = +today.substr(0, 4);
     for (i = 1; i < 32; i++) t.push([pad(i), i + '.']);
-    for (i = 1; i < 13; i++) m.push([pad(i), MONTH_NAMES[i - 1]]);
+    for (i = 1; i < 13; i++) m.push([pad(i), names.months[i - 1]]);
     for (i = Math.min(y, h - 1); i <= Math.max(y, h + 6); i++) j.push([String(i), i]);
     return (
       selectBox(id + 'Day', t, d.substr(8, 2)) +
@@ -768,34 +811,46 @@
     };
     view = 'form';
     h =
-      toolbar(button('cancel', '‹ Abbrechen') + heading(longDate(selectedDate)), '') +
-      '<div id="form"><label>Was?</label><input id="entryTitle" type="text" maxlength="100" autocomplete="off" value="' +
+      toolbar(button('cancel', '‹ ' + T('cancel')) + heading(longDate(selectedDate)), '') +
+      '<div id="form"><label>' +
+      T('what') +
+      '</label><input id="entryTitle" type="text" maxlength="100" autocomplete="off" value="' +
       (t ? esc(t.title) : '') +
-      '"><label>Für wen?</label><div id="entryPeople"></div><label>Wann?</label><div>' +
+      '"><label>' +
+      T('who') +
+      '</label><div id="entryPeople"></div><label>' +
+      T('when') +
+      '</label><div>' +
       datePicker('startDate', start) +
-      '<span id="untilDate"> &nbsp;bis&nbsp; ' +
+      '<span id="untilDate"> &nbsp;–&nbsp; ' +
       datePicker('endDate', end) +
-      '</span></div><div style="padding-top:10px"><span class="button" data-action="allday" id="allDayButton">Ganztägig</span> <span id="timeRange">&nbsp; ' +
+      '</span></div><div style="padding-top:10px"><span class="button" data-action="allday" id="allDayButton">' +
+      T('allDay') +
+      '</span> <span id="timeRange">&nbsp; ' +
       selectBox('startHour', numberOptions(24, 1), s.substr(0, 2)) +
       ' : ' +
       selectBox('startMinute', numberOptions(60, 5), s.substr(3)) +
-      ' &nbsp;bis&nbsp; ' +
+      ' &nbsp;–&nbsp; ' +
       selectBox('endHour', numberOptions(24, 1), e.substr(0, 2)) +
       ' : ' +
       selectBox('endMinute', numberOptions(60, 5), e.substr(3)) +
-      '</span></div><label>Wiederholen?</label>' +
-      selectBox('repeatSelect', REPEATS, (t && t.repeat) || '') +
+      '</span></div><label>' +
+      T('repeat') +
+      '</label>' +
+      selectBox('repeatSelect', repeatOptions(), (t && t.repeat) || '') +
       '<span id="repeatEndRow"> &nbsp;<span class="button" data-action="repeatend" id="repeatEndButton"></span><span id="repeatEndPicker"> &nbsp;' +
       datePicker('repeatEndDate', (t && t.repeatUntil) || addMonths(start, 6)) +
       '</span></span>' +
-      '<label>Alarm oder Erinnerung? (freiwillig)</label><span id="timedAlarm"><span class="button" data-action="alarm" id="alarmButton"></span> &nbsp;' +
-      selectBox('reminderSelect', REMINDERS, (t && t.reminder) || 0) +
+      '<label>' +
+      T('alarmOptional') +
+      '</label><span id="timedAlarm"><span class="button" data-action="alarm" id="alarmButton"></span> &nbsp;' +
+      selectBox('reminderSelect', reminderOptions(), (t && t.reminder) || 0) +
       '</span><span id="allDayAlarm">' +
-      selectBox('allDayReminderSelect', ALL_DAY_REMINDERS, (t && t.allDayReminder) || 0) +
+      selectBox('allDayReminderSelect', allDayReminderOptions(), (t && t.allDayReminder) || 0) +
       '</span>' +
-      (t && t.repeat ? '<div class="hint">Änderungen gelten für alle Wiederholungen.</div>' : '') +
+      (t && t.repeat ? '<div class="hint">' + T('appliesToAll') + '</div>' : '') +
       '<div id="formError"></div><div class="row">' +
-      button('save', 'Speichern', 'blue') +
+      button('save', T('save'), 'blue') +
       ' <span id="deleteButtons"></span></div></div>';
     rendered.entryPeople =
       rendered.formError =
@@ -840,23 +895,23 @@
     setHtml('entryPeople', h);
     el('allDayButton').className = 'button' + (f.allDay ? ' blue' : '');
     el('timeRange').style.display = f.allDay ? 'none' : 'inline';
-    setHtml('alarmButton', f.alarm ? 'Alarm zum Beginn: An' : 'Alarm zum Beginn: Aus');
+    setHtml('alarmButton', T('alarmAtStart') + ': ' + T(f.alarm ? 'on' : 'off'));
     el('alarmButton').className = 'button' + (f.alarm ? ' blue' : '');
     el('timedAlarm').style.display = f.allDay ? 'none' : 'inline';
     el('allDayAlarm').style.display = f.allDay ? 'inline' : 'none';
     el('untilDate').style.display = f.allDay ? 'inline' : 'none';
     el('repeatEndRow').style.display = el('repeatSelect').value ? 'inline' : 'none';
-    setHtml('repeatEndButton', f.end ? 'Endet am' : 'Ohne Ende');
+    setHtml('repeatEndButton', T(f.end ? 'endsOn' : 'noEnd'));
     el('repeatEndButton').className = 'button' + (f.end ? ' blue' : '');
     el('repeatEndPicker').style.display = f.end ? 'inline' : 'none';
     if (f.t)
       setHtml(
         'deleteButtons',
         !f.deleteStep
-          ? button('delete', 'Löschen')
+          ? button('delete', T('delete'))
           : f.t.repeat
-            ? button('deleteone', 'Nur diesen Termin löschen', 'red') + ' ' + button('deleteall', 'Alle löschen', 'red')
-            : button('deleteall', 'Wirklich löschen?', 'red')
+            ? button('deleteone', T('deleteOne'), 'red') + ' ' + button('deleteall', T('deleteAll'), 'red')
+            : button('deleteall', T('reallyDelete'), 'red')
       );
   }
   function saveEntry() {
@@ -871,12 +926,12 @@
       previous = JSON.stringify(D),
       l,
       i;
-    if (!title) return setHtml('formError', 'Bitte einen Titel eingeben');
-    if (!f.k) return setHtml('formError', 'Bitte auswählen, für wen der Termin ist');
-    if (!f.allDay && b <= v) return setHtml('formError', 'Das Ende muss nach dem Beginn liegen');
-    if (days < 1) return setHtml('formError', 'Das Bis-Datum liegt vor dem Beginn');
-    if (days > 366) return setHtml('formError', 'Höchstens ein Jahr am Stück');
-    if (repeatEnd && repeatEnd < from) return setHtml('formError', 'Die Wiederholung endet vor dem ersten Termin');
+    if (!title) return setHtml('formError', T('needTitle'));
+    if (!f.k) return setHtml('formError', T('needPerson'));
+    if (!f.allDay && b <= v) return setHtml('formError', T('endAfterStart'));
+    if (days < 1) return setHtml('formError', T('endAfterStart'));
+    if (days > 366) return setHtml('formError', T('maxYear'));
+    if (repeatEnd && repeatEnd < from) return setHtml('formError', T('endAfterStart'));
     if (!t) {
       t = { id: D.nextId++, date: from };
       D.entries.push(t);
@@ -982,9 +1037,17 @@
       s,
       h =
         toolbar(
-          button('settingscancel', '‹ Abbrechen') + heading('Einstellungen'),
-          button('settingssave', 'Speichern', 'blue')
-        ) + '<div id="form"><div id="formError"></div><h3>Personen</h3><table>';
+          button('settingscancel', '‹ ' + T('cancel')) + heading(T('settings')),
+          button('settingssave', T('save'), 'blue')
+        ) +
+        '<div id="form"><div id="formError"></div><h3>' +
+        T('language') +
+        (language === 'en' ? '' : ' · Language') +
+        '</h3>' +
+        selectBox('languageSelect', languageOptions(), language) +
+        '<h3>' +
+        T('people') +
+        '</h3><table>';
     for (i = 0; i < draft.people.length; i++) {
       p = draft.people[i];
       h +=
@@ -993,9 +1056,9 @@
         '" style="background:' +
         p.color +
         '"></div></td><td>' +
-        textField('personName' + i, p.name, 'Name') +
+        textField('personName' + i, p.name, T('name')) +
         '</td><td style="width:110px">' +
-        button('personremove" data-item="' + i, 'Entfernen') +
+        button('personremove" data-item="' + i, T('remove')) +
         '</td></tr>' +
         (draft.openPalette === i
           ? '<tr><td colspan="3"><div id="palette">' + palette(p.color) + '</div></td></tr>'
@@ -1003,8 +1066,12 @@
     }
     h +=
       '</table>' +
-      (draft.people.length < 6 ? button('personadd', '+ Person') : '') +
-      '<div class="hint">Farbkreis antippen, um eine andere Farbe auszusuchen.</div><h3>Schalter</h3><table>';
+      (draft.people.length < 6 ? button('personadd', '+ ' + T('person')) : '') +
+      '<div class="hint">' +
+      T('colorHint') +
+      '</div><h3>' +
+      T('switches') +
+      '</h3><table>';
     for (i = 0; i < draft.switches.length; i++) {
       s = draft.switches[i];
       h +=
@@ -1013,15 +1080,15 @@
         '">' +
         icon(s.icon, true) +
         '</div></td><td>' +
-        textField('switchName' + i, s.name, 'Name') +
+        textField('switchName' + i, s.name, T('name')) +
         '</td><td style="width:180px">' +
         textField('switchIp' + i, s.ip, '192.168.178.50') +
         '</td><td style="width:110px">' +
-        button('switchremove" data-item="' + i, 'Entfernen') +
+        button('switchremove" data-item="' + i, T('remove')) +
         '</td></tr>' +
         (s.box
           ? '<tr><td></td><td colspan="3">' +
-            button('pair" data-item="' + i, 'Mi Box koppeln') +
+            button('pair" data-item="' + i, T('pair')) +
             ' <span class="hint" id="pairStatus' +
             i +
             '"></span></td></tr>'
@@ -1029,38 +1096,67 @@
     }
     h +=
       '</table>' +
-      button('switchadd', '+ Shelly-Steckdose') +
+      button('switchadd', '+ ' + T('plug')) +
       ' ' +
       button('boxadd', '+ Mi Box') +
-      '<div class="hint">Die IP-Adresse steht in der FRITZ!Box. Symbol zum Wechseln antippen.</div><h3>Wetter</h3><table><tr><td>' +
-      textField('place', draft.place.name, 'Ort') +
+      '<div class="hint">' +
+      T('ipHint') +
+      '</div><h3>' +
+      T('weather') +
+      '</h3><table><tr><td>' +
+      textField('place', draft.place.name, T('place')) +
       '</td><td style="width:100px">' +
-      button('placesearch', 'Suchen') +
+      button('placesearch', T('search')) +
       '</td></tr></table><div id="places"></div>' +
-      '<h3>Ferien und Feiertage</h3>' +
-      selectBox('stateSelect', STATES, stateOf(draft)) +
+      '<h3>' +
+      T('holidays') +
+      '</h3>' +
+      selectBox('stateSelect', stateOptions(), stateOf(draft)) +
       ' <span class="button' +
       (draft.showSchoolHolidays === false ? '' : ' blue') +
-      '" data-action="schooltoggle">Schulferien: ' +
-      (draft.showSchoolHolidays === false ? 'Aus' : 'An') +
+      '" data-action="schooltoggle">' +
+      T('schoolHolidays') +
+      ': ' +
+      (draft.showSchoolHolidays === false ? T('off') : T('on')) +
       '</span> <span class="button' +
       (draft.showPublicHolidays === false ? '' : ' blue') +
-      '" data-action="publictoggle">Feiertage: ' +
-      (draft.showPublicHolidays === false ? 'Aus' : 'An') +
-      '</span><div class="hint" id="holidayHint"></div><h3>Bildschirm</h3><span class="button' +
+      '" data-action="publictoggle">' +
+      T('publicHolidays') +
+      ': ' +
+      (draft.showPublicHolidays === false ? T('off') : T('on')) +
+      '</span><div class="hint" id="holidayHint"></div><h3>' +
+      T('screen') +
+      '</h3><span class="button' +
       (draft.keepAwake ? ' blue' : '') +
-      '" data-action="keepawake">Immer an: ' +
-      (draft.keepAwake ? 'Ja' : 'Nein') +
-      '</span><h3>Alarm</h3>' +
-      button('test', 'Alarm testen') +
-      '<div class="hint">Die Lautstärke stellst du mit den Tasten am Tablet ein, während diese App offen ist.</div><h3>Sicherung</h3><div class="hint">Jede Änderung wird automatisch gesichert, die letzten 14 Stände bleiben erhalten:<br>' +
+      '" data-action="keepawake">' +
+      T('alwaysOn') +
+      ': ' +
+      (draft.keepAwake ? T('on') : T('off')) +
+      '</span><h3>' +
+      T('alarm') +
+      '</h3>' +
+      button('test', T('testAlarm')) +
+      '<div class="hint">' +
+      T('volumeHint') +
+      '</div><h3>' +
+      T('backup') +
+      '</h3><div class="hint">' +
+      T('backupHint') +
+      '<br>' +
       esc(App.backupFolder()) +
       '</div><div id="backups">' +
-      button('backups', 'Sicherung zurückholen') +
-      '</div><div class="hint" style="padding-top:20px">Version 1.8 · Wetterdaten: Open-Meteo.com (CC BY 4.0) · Ferien: OpenHolidays (ODbL)</div></div>';
+      button('backups', T('restore')) +
+      '</div><div class="hint" style="padding-top:20px">OBG-Tablet 1.9 · Open-Meteo.com (CC BY 4.0) · OpenHolidays (ODbL)</div></div>';
     rendered.calendar = rendered.formError = rendered.places = rendered.backups = rendered.holidayHint = null;
     setHtml('calendar', h);
     renderHolidayHint();
+    el('languageSelect').onchange = function () {
+      readSettingsForm();
+      draft.language = this.value;
+      setLanguage(draft.language);
+      renderAll();
+      renderSettings();
+    };
     el('stateSelect').onchange = function () {
       readSettingsForm();
       renderHolidayHint();
@@ -1072,19 +1168,14 @@
     setHtml(
       'holidayHint',
       !l
-        ? 'Ohne Bundesland zeigt der Kalender nur die bundesweiten Feiertage.'
-        : 'Ferientermine bekannt bis ' +
-            shortDate(b) +
-            b.substr(0, 4) +
-            '. ' +
-            (l !== stateOf(D)
-              ? 'Wird nach dem Speichern online geprüft'
-              : draft.holidaysCheckedOn
-                ? 'Zuletzt online geprüft am ' +
-                  shortDate(draft.holidaysCheckedOn) +
-                  draft.holidaysCheckedOn.substr(0, 4)
-                : 'Noch nicht online geprüft') +
-            '. Bewegliche Ferientage legt eure Schule fest.'
+        ? T('noState')
+        : sentence('knownUntil', fullDate(b)) +
+            ' ' +
+            (l === stateOf(D) && draft.holidaysCheckedOn
+              ? sentence('checkedOn', fullDate(draft.holidaysCheckedOn))
+              : T('notChecked')) +
+            ' ' +
+            T('movable')
     );
   }
   function readSettingsForm() {
@@ -1112,15 +1203,12 @@
     var i,
       previous = D;
     readSettingsForm();
-    for (i = 0; i < draft.people.length; i++)
-      if (!draft.people[i].name) return showHint('Bitte jeder Person einen Namen geben');
+    for (i = 0; i < draft.people.length; i++) if (!draft.people[i].name) return showHint(T('needPersonName'));
     for (i = 0; i < draft.switches.length; i++) {
-      if (!draft.switches[i].name) return showHint('Bitte jedem Schalter einen Namen geben');
-      if (!isIpAddress(draft.switches[i].ip))
-        return showHint('Ungültige IP-Adresse bei „' + esc(draft.switches[i].name) + '“');
+      if (!draft.switches[i].name) return showHint(T('needSwitchName'));
+      if (!isIpAddress(draft.switches[i].ip)) return showHint(T('invalidIp', esc(draft.switches[i].name)));
     }
-    if (trim(el('place').value) !== draft.place.name)
-      return showHint('Bitte beim Wetter auf „Suchen“ tippen und den Ort auswählen');
+    if (trim(el('place').value) !== draft.place.name) return showHint(T('pickPlace'));
     delete draft.pairing;
     delete draft.openPalette;
     if (stateOf(draft) !== stateOf(D)) {
@@ -1137,6 +1225,8 @@
   }
   function applyData() {
     draft = null;
+    setLanguage(D.language);
+    renderAll();
     deviceStates = {};
     weather = null;
     weatherTime = 0;
@@ -1151,6 +1241,15 @@
     renderWeather();
     pollDevices();
     fetchWeather();
+  }
+
+  /* Everything outside the calendar card */
+  function renderAll() {
+    setHtml('settingsButton', T('settings'));
+    updateHolidayWarning();
+    renderSwitches();
+    renderWeather();
+    tick();
   }
 
   /* ---- Network ---- */
@@ -1217,7 +1316,7 @@
         return;
       } else {
         z.failures++;
-        z.reason = c === 401 ? (s.box ? 'nicht gekoppelt' : 'Passwort aktiv') : 'nicht erreichbar';
+        z.reason = c === 401 ? (s.box ? T('notPaired') : T('passwordSet')) : T('unreachable');
         if (z.failures > 1 || z.online === null) z.online = false;
       }
       renderSwitches();
@@ -1245,7 +1344,7 @@
       z.busy = false;
       if (c !== 200) {
         z.on = !on;
-        showError('Schalten hat nicht geklappt');
+        showError(T('switchFailed'));
         setTimeout(function () {
           showError('');
           render();
@@ -1293,25 +1392,22 @@
         esc(s.name) +
         '</div></div></div>';
     }
-    setHtml(
-      'switches',
-      h || '<div class="card" id="notice">Noch keine Schalter. Unter „Einstellungen“ kannst du sie hinzufügen.</div>'
-    );
+    setHtml('switches', h || '<div class="card" id="notice">' + T('noSwitches') + '</div>');
   }
 
   /* ---- Weather ---- */
   function weatherText(c, day) {
-    if (c === 0) return day ? ['Sonnig', 'sun'] : ['Klar', 'moon'];
-    if (c === 1) return day ? ['Meist sonnig', 'partlyCloudy'] : ['Meist klar', 'moon'];
-    if (c === 2) return ['Leicht bewölkt', day ? 'partlyCloudy' : 'cloud'];
-    if (c === 3) return ['Bewölkt', 'cloud'];
-    if (c === 45 || c === 48) return ['Nebel', 'fog'];
-    if (c >= 51 && c <= 57) return ['Nieselregen', 'rain'];
-    if (c >= 61 && c <= 67) return ['Regen', 'rain'];
-    if (c >= 71 && c <= 77) return ['Schnee', 'snow'];
-    if (c >= 80 && c <= 82) return ['Schauer', 'rain'];
-    if (c === 85 || c === 86) return ['Schneeschauer', 'snow'];
-    if (c >= 95) return ['Gewitter', 'lightning'];
+    if (c === 0) return day ? [T('sunny'), 'sun'] : [T('clear'), 'moon'];
+    if (c === 1) return day ? [T('mostlySunny'), 'partlyCloudy'] : [T('clear'), 'moon'];
+    if (c === 2) return [T('partlyCloudy'), day ? 'partlyCloudy' : 'cloud'];
+    if (c === 3) return [T('cloudy'), 'cloud'];
+    if (c === 45 || c === 48) return [T('fog'), 'fog'];
+    if (c >= 51 && c <= 57) return [T('drizzle'), 'rain'];
+    if (c >= 61 && c <= 67) return [T('rain'), 'rain'];
+    if (c >= 71 && c <= 77) return [T('snow'), 'snow'];
+    if (c >= 80 && c <= 82) return [T('showers'), 'rain'];
+    if (c === 85 || c === 86) return [T('snowShowers'), 'snow'];
+    if (c >= 95) return [T('thunderstorm'), 'lightning'];
     return ['', 'cloud'];
   }
   function degrees(x) {
@@ -1348,11 +1444,7 @@
     if (!weather) {
       setHtml(
         'weather',
-        '<div id="notice">' +
-          (D.place.lat === null
-            ? 'Willkommen! Unter „Einstellungen“ wählst du Ort, Bundesland und Personen.'
-            : 'Wetter für ' + esc(D.place.name) + ' wird geladen…') +
-          '</div>'
+        '<div id="notice">' + (D.place.lat === null ? T('welcome') : esc(D.place.name) + ': ' + T('loading')) + '</div>'
       );
       el('weather').style.display = 'block';
       return;
@@ -1372,7 +1464,9 @@
     for (i = 0; i < d.time.length && i < 4; i++)
       h +=
         '<td>' +
-        (d.time[i] === today ? 'Heute' : DAY_NAMES[dateParts(dayNumber(d.time[i])).w].substr(0, 2)) +
+        (d.time[i] === today
+          ? capitalize(names.today)
+          : capitalize(names.shortDays[dateParts(dayNumber(d.time[i])).w])) +
         weatherIcon(weatherText(d.weather_code[i], 1)[1], 30) +
         '<b>' +
         degrees(d.temperature_2m_max[i]) +
@@ -1386,9 +1480,12 @@
   function searchPlace() {
     var t = trim(el('place').value);
     if (!t) return;
-    setHtml('places', '<div class="hint">Suche…</div>');
+    setHtml('places', '<div class="hint">' + T('loading') + '</div>');
     request(
-      'http://geocoding-api.open-meteo.com/v1/search?count=5&language=de&format=json&name=' + encodeURIComponent(t),
+      'http://geocoding-api.open-meteo.com/v1/search?count=5&language=' +
+        (/^(de|fr|es|it|pt|ru|tr)$/.test(language) ? language : 'en') +
+        '&format=json&name=' +
+        encodeURIComponent(t),
       function (c, j) {
         var i,
           h = '';
@@ -1402,10 +1499,7 @@
               esc(places[i].name + (places[i].admin1 ? ', ' + places[i].admin1 : ''))
             ) +
             '</div>';
-        setHtml(
-          'places',
-          h || '<div class="hint">' + (c === 200 ? 'Nichts gefunden' : 'Keine Internetverbindung') + '</div>'
-        );
+        setHtml('places', h || '<div class="hint">' + (c === 200 ? T('nothingFound') : T('noInternet')) + '</div>');
       }
     );
   }
@@ -1497,37 +1591,37 @@
     else if (a === 'deleteall') removeEntry(true);
     else if (a === 'settingscancel') {
       draft = null;
+      setLanguage(D.language);
+      renderAll();
       view = 'month';
       render();
     } else if (a === 'settingssave') saveSettings();
     else if (a === 'placesearch') searchPlace();
-    else if (a === 'test') App.testAlarm();
+    else if (a === 'test') App.testAlarm(T('testAlarm'), T('volumeHint'));
     else if (a === 'pair') {
       k = trim(el('switchIp' + i).value);
       x = 'pairStatus' + i;
       if (!isIpAddress(k)) {
-        el(x).innerHTML = 'Bitte zuerst die IP-Adresse eintragen';
+        el(x).innerHTML = T('enterIp');
         return;
       }
       if (draft.pairing) return;
       draft.pairing = 1;
       s = draft;
-      el(x).innerHTML = 'Bitte jetzt am Fernseher bestätigen: „Immer zulassen“ und OK';
+      el(x).innerHTML = T('confirmOnTv');
       box(k, 'pair', function (c) {
         delete s.pairing;
         if (draft !== s || !el(x)) return;
-        el(x).innerHTML =
-          c === 200
-            ? 'Gekoppelt. Bitte oben speichern.'
-            : c === 401
-              ? 'Am Fernseher nicht bestätigt'
-              : 'Nicht erreichbar oder nicht bestätigt. Ist USB-Debugging an?';
+        el(x).innerHTML = c === 200 ? T('paired') : c === 401 ? T('notConfirmed') : T('notConfirmed');
       });
     } else if (a === 'placepick') {
       x = places[i];
       draft.place = { name: x.name, lat: x.latitude, lon: x.longitude };
       el('place').value = x.name;
-      setHtml('places', '<div class="hint">Ausgewählt: ' + esc(x.name + (x.admin1 ? ', ' + x.admin1 : '')) + '</div>');
+      setHtml(
+        'places',
+        '<div class="hint">' + T('selected', esc(x.name + (x.admin1 ? ', ' + x.admin1 : ''))) + '</div>'
+      );
     } else if (a === 'backups') {
       s = String(App.listBackups());
       x = s ? s.split(',').reverse() : [];
@@ -1535,26 +1629,21 @@
       for (k = 0; k < x.length; k++)
         s +=
           '<div style="padding-top:8px">' +
-          button(
-            'backuprestore" data-backup="' + x[k],
-            'Stand vom ' + x[k].slice(-7, -5) + '.' + x[k].slice(-10, -8) + '.' + x[k].slice(-15, -11)
-          ) +
+          button('backuprestore" data-backup="' + x[k], fullDate(x[k].slice(-15, -5))) +
           '</div>';
       setHtml(
         'backups',
-        s
-          ? '<div class="hint">Ersetzt alle aktuellen Termine und Einstellungen.</div>' + s
-          : '<div class="hint">Noch keine Sicherung vorhanden</div>'
+        s ? '<div class="hint">' + T('replaceAll') + '</div>' + s : '<div class="hint">' + T('noBackup') + '</div>'
       );
     } else if (a === 'backuprestore') {
       if (n.getAttribute('data-confirmed') !== '1') {
         n.setAttribute('data-confirmed', '1');
         n.className = 'button red';
-        n.innerHTML = 'Wirklich ersetzen?';
+        n.innerHTML = T('reallyReplace');
         return;
       }
       x = parseData(App.readBackup(n.getAttribute('data-backup')));
-      if (!x) return showHint('Diese Sicherung ist beschädigt');
+      if (!x) return showHint(T('damagedBackup'));
       s = D;
       D = x;
       if (!save()) {
@@ -1576,12 +1665,10 @@
         draft.people.push({ id: x + 1000, name: '', color: unusedColor() });
         draft.openPalette = -1;
       } else if (a === 'personremove') {
-        if (draft.people.length < 2) return showHint('Mindestens eine Person wird gebraucht');
+        if (draft.people.length < 2) return showHint(T('onePerson'));
         for (k = 0; k < draft.entries.length; k++)
           if (draft.entries[k].p === draft.people[i].id)
-            return showHint(
-              'Für „' + esc(draft.people[i].name) + '“ gibt es noch Termine. Bitte zuerst löschen oder umtragen.'
-            );
+            return showHint(T('personHasEntries', esc(draft.people[i].name)));
         draft.people.splice(i, 1);
         draft.openPalette = -1;
       } else if (a === 'switchadd') draft.switches.push({ name: '', ip: '', icon: 'plug' });
@@ -1598,6 +1685,8 @@
     else if (view === 'month') App.exit();
     else {
       draft = null;
+      setLanguage(D.language);
+      renderAll();
       view = 'month';
       render();
     }
@@ -1636,22 +1725,20 @@
 
   /* ---- Start ---- */
   var raw = String(App.load() || '');
+  setLanguage(String(App.language()));
   D = parseData(raw);
-  if (!D) {
+  if (D) {
+    setLanguage(D.language);
+  } else {
     D = defaults();
-    if (raw)
-      showError('Die gespeicherten Daten sind beschädigt. Unter „Einstellungen“ kannst du eine Sicherung zurückholen.');
-    else if (App.listBackups())
-      showError('Sicherung gefunden. Hol sie zuerst zurück: Einstellungen → Sicherung zurückholen.');
+    if (raw) showError(T('damagedData'));
+    else if (App.listBackups()) showError(T('backupFound'));
   }
   App.keepAwake(!!D.keepAwake);
   today = todayIso();
   goToToday();
-  updateHolidayWarning();
+  renderAll();
   render();
-  tick();
-  renderSwitches();
-  renderWeather();
   fetchWeather();
   pollDevices();
   scheduleAlarms();

@@ -68,7 +68,9 @@ data = {
 with sync_playwright() as x:
     b = x.chromium.launch()
     c = b.new_context(viewport=dict(width=1280, height=752), timezone_id="Europe/Berlin")
-    c.add_init_script(MOCK + ";window.__paired=1;if(!localStorage.data)localStorage.data=" + json.dumps(json.dumps(data)))
+    c.add_init_script(
+        MOCK + ";window.__paired=1;if(!localStorage.data)localStorage.data=" + json.dumps(json.dumps(data))
+    )
     g = c.new_page()
     g.clock.install(time="2027-03-16T08:15:00+01:00")
     g.goto(PAGE)

@@ -8,7 +8,7 @@ Sie läuft **ab Android 4.1** und steuert die Geräte **direkt im Heimnetz**, oh
 
 ![Monatsansicht mit Terminen, Wetter und Schaltern](images/month.png)
 
-*In English: turns old Android tablets (4.1+) into a wall-mounted smart home panel and family calendar. Controls Shelly plugs and Android TV boxes locally, no server, no account. The interface is in German.*
+*In English: turns old Android tablets (4.1+) into a wall-mounted smart home panel and family calendar. Controls Shelly plugs and Android TV boxes locally, no server, no account. The interface is available in 36 European languages, see [Languages](#sprachen--languages).*
 
 ## Was die App kann
 
@@ -27,6 +27,11 @@ Sie läuft **ab Android 4.1** und steuert die Geräte **direkt im Heimnetz**, oh
 - **Alarm und Erinnerung** pro Termin, freiwillig, auch bei ausgeschaltetem Bildschirm
 - **Schulferien und Feiertage** für alle 16 Bundesländer
 - **Automatische Sicherung** der letzten 14 Stände
+
+### 36 europäische Sprachen
+
+- **Auswahl in den Einstellungen**, beim ersten Start gilt die Sprache des Tablets
+- Auch Monatsnamen, Wochentage und Datumsformate passen sich an
 
 Automationen, Zeitpläne für Steckdosen und Geräte anderer Hersteller unterstützt die App bisher nicht.
 
@@ -54,6 +59,7 @@ Updates installierst du genauso über die alte Version. Termine und Einstellunge
 
 Tippe oben rechts auf **Einstellungen**:
 
+- **Sprache:** aus der Liste auswählen
 - **Personen:** Namen eintragen, Farbkreis antippen und Farbe aussuchen
 - **Wetter:** Ort eingeben, „Suchen“ antippen und auswählen
 - **Ferien und Feiertage:** Bundesland wählen
@@ -81,6 +87,25 @@ Einschalten klappt nur, wenn die Box im Standby im WLAN bleibt.
 - **Ferien:** Die Termine sind bis Sommer 2030 eingebaut. Spätere versucht die App online zu laden, was auf sehr alten Geräten an der Verschlüsselung scheitern kann. Bewegliche Ferientage legt jede Schule selbst fest. In Mecklenburg-Vorpommern gelten die Termine der allgemeinbildenden Schulen. Alle Angaben ohne Gewähr.
 - **Feiertage**, die nur in einzelnen Gemeinden gelten, fehlen. Mariä Himmelfahrt erscheint in ganz Bayern, gilt dort aber nicht überall.
 - **Akku:** Hängt ein altes Tablet dauerhaft am Strom, kontrolliere den Akku regelmäßig auf Wölbungen.
+
+## Sprachen / Languages
+
+Umstellen: **Einstellungen → Sprache**, auswählen und oben rechts speichern. *To switch: tap the button at the top right, choose your language in the first list and save.*
+
+Dabei sind alle 24 Amtssprachen der EU und zwölf weitere:
+
+Albanisch, Belarussisch, Bosnisch, Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch, Französisch, Griechisch, Irisch, Isländisch, Italienisch, Katalanisch, Kroatisch, Lettisch, Litauisch, Luxemburgisch, Maltesisch, Mazedonisch, Niederländisch, Norwegisch, Polnisch, Portugiesisch, Rumänisch, Russisch, Schwedisch, Serbisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Türkisch, Ukrainisch, Ungarisch.
+
+- **Übersetzungen:** Sie sind mit KI-Hilfe entstanden und noch nicht von Muttersprachlern geprüft. Korrekturen sind sehr willkommen. *Translations were made with the help of AI and have not been reviewed by native speakers yet. Corrections are very welcome.*
+- **Ferien und Feiertage** gibt es nur für Deutschland, ihre Namen bleiben in jeder Sprache deutsch. *School and public holidays cover Germany only.*
+
+**Text verbessern:** Jede Sprache ist eine Datei in [`locales/`](locales), zum Beispiel `locales/fr.json`. Ändere nur den Text rechts vom Doppelpunkt und lass Platzhalter wie `{0}` stehen. *To fix a text, edit the right-hand side in `locales/<language>.json` and keep placeholders such as `{0}`.*
+
+**Sprache ergänzen:**
+
+1. Kopiere `locales/en.json` unter dem Kürzel der neuen Sprache und übersetze die Texte.
+2. Führe `node tools/calendar_names.js` aus. Das holt Monatsnamen und Datumsformate aus den Unicode-CLDR-Daten von Node.js.
+3. Starte `python3 tools/build_ui.py` und `python3 tests/language_test.py`. Der Test öffnet alle Ansichten in jeder Sprache und meldet fehlende oder zu breite Texte.
 
 ## Datenschutz und Sicherheit
 
@@ -110,8 +135,10 @@ GitHub baut die APK außerdem bei jeder Änderung selbst, zu finden unter **Acti
 |---|---|
 | `ui/` | Kalender, Wetter und Einstellungen als HTML, CSS und bewusst altes JavaScript (ES5) |
 | `src/` | Android-Teil in Java: Speichern, Netzwerk, Alarme, Verbindung zur TV-Box |
+| `locales/` | Texte der Oberfläche, eine Datei pro Sprache |
 | `data/school-holidays.js` | Schulferien aller Bundesländer |
-| `tools/` | Skripte für Oberfläche, Feriendaten, Symbol und Screenshots |
+| `data/calendar-names.json` | Monatsnamen, Wochentage und Datumsformate je Sprache (erzeugt) |
+| `tools/` | Skripte für Oberfläche, Sprachen, Feriendaten, Symbol und Screenshots |
 | `tests/` | automatische Prüfung der Oberfläche |
 
 Tests starten:
@@ -120,13 +147,14 @@ Tests starten:
 pip install playwright && playwright install chromium
 python3 tools/build_ui.py
 python3 tests/ui_test.py
+python3 tests/language_test.py
 ```
 
 Feriendaten auffrischen: siehe Kopf von [`tools/school_holidays.py`](tools/school_holidays.py).
 
 ## Mitmachen
 
-Fehler gefunden oder eine Idee? Eröffne gern ein Issue oder einen Pull Request. Wichtig ist nur: Alles muss auf Android 4.1 laufen, also kein modernes JavaScript und kein Flexbox oder Grid. Namen und Kommentare im Code sind englisch, die Texte der Oberfläche deutsch.
+Fehler gefunden oder eine Idee? Eröffne gern ein Issue oder einen Pull Request. Wichtig ist nur: Alles muss auf Android 4.1 laufen, also kein modernes JavaScript und kein Flexbox oder Grid. Namen und Kommentare im Code sind englisch, die Texte der Oberfläche stehen in `locales/`.
 
 ## Lizenz
 
@@ -135,6 +163,7 @@ Fehler gefunden oder eine Idee? Eröffne gern ein Issue oder einen Pull Request.
 ## Datenquellen
 
 - Wetter: [Open-Meteo](https://open-meteo.com/), CC BY 4.0
+- Monatsnamen und Datumsformate: [Unicode CLDR](https://cldr.unicode.org/)
 - Schulferien: enthält Informationen aus der [OpenHolidays-Datenbank](https://github.com/openpotato/openholidaysapi.data), verfügbar unter der [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Das gilt auch für `data/school-holidays.js`.
 
 Shelly, Mi Box und Android sind Marken ihrer jeweiligen Inhaber. Dieses Projekt steht in keiner Verbindung zu ihnen.

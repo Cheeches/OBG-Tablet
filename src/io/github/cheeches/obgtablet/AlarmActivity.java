@@ -141,6 +141,10 @@ public class AlarmActivity extends Activity {
         return t;
     }
 
+    private String label(String key, String fallback) {
+        return getSharedPreferences("labels", MODE_PRIVATE).getString(key, fallback);
+    }
+
     private void render() {
         LinearLayout v = new LinearLayout(this);
         v.setOrientation(LinearLayout.VERTICAL);
@@ -165,13 +169,13 @@ public class AlarmActivity extends Activity {
         k.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams m = new LinearLayout.LayoutParams(-2, dp(72));
         m.leftMargin = m.rightMargin = dp(10);
-        k.addView(button("Aus", 0xFF2F8FE0, new View.OnClickListener() {
+        k.addView(button(label("dismiss", "OK"), 0xFF2F8FE0, new View.OnClickListener() {
             @Override
             public void onClick(View x) {
                 finish();
             }
         }), m);
-        k.addView(button("In 10 Minuten", 0xFF30363F, new View.OnClickListener() {
+        k.addView(button(label("snooze", "+10 min"), 0xFF30363F, new View.OnClickListener() {
             @Override
             public void onClick(View x) {
                 AlarmReceiver.snooze(AlarmActivity.this, entries);

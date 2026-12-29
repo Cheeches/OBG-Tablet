@@ -34,7 +34,9 @@ with open(target, "w", encoding="utf-8") as f:
         "   License of this file: Open Database License (ODbL) 1.0. Created with tools/school_holidays.py */\nvar SCHOOL_HOLIDAYS={\n"
     )
     f.write(
-        ",\n".join('"%s":%s' % (s, json.dumps(r, ensure_ascii=False, separators=(",", ":"))) for s, r in sorted(states.items()))
+        ",\n".join(
+            '"%s":%s' % (s, json.dumps(r, ensure_ascii=False, separators=(",", ":"))) for s, r in sorted(states.items())
+        )
     )
     f.write("\n};\n")
 print({s: (len(r), r[-1][1]) for s, r in states.items()})
