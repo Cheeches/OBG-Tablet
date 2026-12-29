@@ -114,5 +114,8 @@
   "child": "Lapsi",
   "language": "Kieli",
   "dismiss": "Sammuta",
-  "snooze": "10 minuutin kuluttua"
+  "snooze": "10 minuutin kuluttua",
+  "allOff": "Kaikki pois",
+  "undo": "Kumoa",
+  "allOffHint": "Punainen symboli: sammuu myös painikkeella ”{0}”. Jätä laite pois napauttamalla."
 }

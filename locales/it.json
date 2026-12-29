@@ -114,5 +114,8 @@
   "child": "Figlio/a",
   "language": "Lingua",
   "dismiss": "Ferma",
-  "snooze": "Tra 10 minuti"
+  "snooze": "Tra 10 minuti",
+  "allOff": "Spegni tutto",
+  "undo": "Annulla",
+  "allOffHint": "Simbolo rosso: si spegne anche con «{0}». Toccalo per escludere il dispositivo."
 }

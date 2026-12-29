@@ -114,5 +114,8 @@
   "child": "Copil",
   "language": "Limbă",
   "dismiss": "Oprește",
-  "snooze": "Peste 10 minute"
+  "snooze": "Peste 10 minute",
+  "allOff": "Oprește tot",
+  "undo": "Anulează",
+  "allOffHint": "Simbol roșu: se oprește și cu „{0}”. Atingeți pentru a exclude aparatul."
 }

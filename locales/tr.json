@@ -114,5 +114,8 @@
   "child": "Çocuk",
   "language": "Dil",
   "dismiss": "Kapat",
-  "snooze": "10 dakika sonra"
+  "snooze": "10 dakika sonra",
+  "allOff": "Hepsini kapat",
+  "undo": "Geri al",
+  "allOffHint": "Kırmızı simge: “{0}” ile de kapanır. Cihazı hariç tutmak için dokunun."
 }

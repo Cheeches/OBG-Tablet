@@ -114,5 +114,8 @@
   "child": "Filho/a",
   "language": "Idioma",
   "dismiss": "Parar",
-  "snooze": "Em 10 minutos"
+  "snooze": "Em 10 minutos",
+  "allOff": "Desligar tudo",
+  "undo": "Anular",
+  "allOffHint": "Símbolo vermelho: também é desligado com «{0}». Toque para excluir o aparelho."
 }

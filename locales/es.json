@@ -114,5 +114,8 @@
   "child": "Hijo/a",
   "language": "Idioma",
   "dismiss": "Parar",
-  "snooze": "En 10 minutos"
+  "snooze": "En 10 minutos",
+  "allOff": "Apagar todo",
+  "undo": "Deshacer",
+  "allOffHint": "Símbolo rojo: también se apaga con «{0}». Tóquelo para excluir el aparato."
 }

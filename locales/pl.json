@@ -114,5 +114,8 @@
   "child": "Dziecko",
   "language": "Język",
   "dismiss": "Wyłącz",
-  "snooze": "Za 10 minut"
+  "snooze": "Za 10 minut",
+  "allOff": "Wyłącz wszystko",
+  "undo": "Cofnij",
+  "allOffHint": "Czerwony symbol: wyłączane także przez „{0}”. Dotknij, aby pominąć urządzenie."
 }

@@ -114,5 +114,8 @@
   "child": "Laps",
   "language": "Keel",
   "dismiss": "Lõpeta",
-  "snooze": "10 minuti pärast"
+  "snooze": "10 minuti pärast",
+  "allOff": "Kõik välja",
+  "undo": "Võta tagasi",
+  "allOffHint": "Punane sümbol: lülitub välja ka nupuga „{0}“. Puudutage, et seade välja jätta."
 }

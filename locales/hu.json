@@ -114,5 +114,8 @@
   "child": "Gyerek",
   "language": "Nyelv",
   "dismiss": "Leállítás",
-  "snooze": "10 perc múlva"
+  "snooze": "10 perc múlva",
+  "allOff": "Mindent ki",
+  "undo": "Visszavonás",
+  "allOffHint": "Piros jel: a „{0}” ezt is kikapcsolja. Koppintson rá az eszköz kihagyásához."
 }

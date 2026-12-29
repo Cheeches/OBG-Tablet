@@ -114,5 +114,8 @@
   "child": "Dieťa",
   "language": "Jazyk",
   "dismiss": "Vypnúť",
-  "snooze": "O 10 minút"
+  "snooze": "O 10 minút",
+  "allOff": "Vypnúť všetko",
+  "undo": "Späť",
+  "allOffHint": "Červený symbol: vypne sa aj cez „{0}“. Ťuknutím zariadenie vynecháte."
 }

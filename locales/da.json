@@ -114,5 +114,8 @@
   "child": "Barn",
   "language": "Sprog",
   "dismiss": "Stop",
-  "snooze": "Om 10 minutter"
+  "snooze": "Om 10 minutter",
+  "allOff": "Sluk alt",
+  "undo": "Fortryd",
+  "allOffHint": "Rødt symbol: slukkes også med »{0}«. Tryk for at undtage enheden."
 }

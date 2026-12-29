@@ -114,5 +114,8 @@
   "child": "Dijete",
   "language": "Jezik",
   "dismiss": "Isključi",
-  "snooze": "Za 10 minuta"
+  "snooze": "Za 10 minuta",
+  "allOff": "Isključi sve",
+  "undo": "Poništi",
+  "allOffHint": "Crveni simbol: isključuje se i sa „{0}”. Dodirnite da izuzmete uređaj."
 }

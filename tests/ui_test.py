@@ -168,6 +168,81 @@ with sync_playwright() as x:
         page.click('[data-index="3"]')
         wait(800)
         check("box on again", page.evaluate("__box") == 1 and box_on())
+        # All off: every reachable device, then undo
+        plugs = lambda: [page.evaluate('__sockets["192.168.178.%d"]' % n) for n in (50, 51)]
+        wait(3000)
+        for n, ip in ((0, 50), (1, 51)):
+            if not page.evaluate('__sockets["192.168.178.%d"]' % ip):
+                page.click('[data-index="%d"]' % n)
+                wait(500)
+        check("all off counts", "3" in text("#allOff") and "Alles aus" in text("#allOff"))
+        page.click("#allOff")
+        wait(100)
+        page.click("#allOff")
+        wait(700)
+        check("all off, double tap ignored", plugs() == [False, False] and page.evaluate("__box") == 0)
+        check("undo offered", "Rückgängig" in text("#allOff"))
+        wait(300)
+        page.click("#allOff")
+        wait(900)
+        check("undo", plugs() == [True, True] and page.evaluate("__box") == 1 and "Alles aus" in text("#allOff"))
+        # Undo while the box is still busy with the first command
+        page.evaluate(
+            "App.__box=App.box;App.box=function(n,i,b){setTimeout(function(){App.__box(n,i,b)},b==='off'?1500:0)}"
+        )
+        page.click("#allOff")
+        wait(1000)
+        page.click("#allOff")
+        wait(4000)
+        check("undo waits for slow box", page.evaluate("__box") == 1 and box_on() and plugs() == [True, True])
+        page.evaluate("App.box=App.__box")
+        # One device excluded
+        page.click("#settingsButton")
+        tap_power = page.locator('[data-action="keepon"]')
+        check("one power symbol per switch", tap_power.count() == 4)
+        tap_power.nth(1).click()
+        tap("settingssave")
+        wait(1500)
+        check("excluded device not counted", "2" in text("#allOff"))
+        page.click("#allOff")
+        wait(900)
+        check("excluded device stays on", plugs() == [False, True] and page.evaluate("__box") == 0)
+        wait(10000)
+        check("undo expires", "Alles aus" in text("#allOff"))
+        page.click("#allOff")
+        wait(900)
+        check("nothing left to switch off", plugs() == [False, True])
+        page.click("#settingsButton")
+        page.locator('[data-action="keepon"]').nth(1).click()
+        tap("settingssave")
+        wait(1500)
+        for n in (0, 3):
+            page.click('[data-index="%d"]' % n)
+            wait(900)
+        # Any number of switches: no gap, nothing cut off, compact only when needed
+        layout = """n => { var all = JSON.parse(localStorage.data); all.switches = [];
+          for (var i = 0; i < n; i++) all.switches.push({name: 'Kinderzimmer ' + i, ip: '192.168.178.' + (50 + i), icon: 'lamp'});
+          localStorage.data = JSON.stringify(all) }"""
+        before = page.evaluate("localStorage.data")
+        for n in range(1, 13):
+            page.evaluate(layout, n)
+            page.reload()
+            wait(900)
+            r = page.evaluate(
+                """() => { var s = document.getElementById('switches'), t = [].map.call(s.querySelectorAll('.tile'), e => e.getBoundingClientRect());
+              var area = t.reduce((a, b) => a + b.width * b.height, 0), box = s.getBoundingClientRect();
+              var bottom = Math.max.apply(0, t.map(b => b.bottom)), top = t[0].top;
+              return {gap: Math.round(box.width * (bottom - top) - area), compact: s.className === 'compact', bottom: bottom, all: !!document.getElementById('allOff')} }"""
+            )
+            check("no gap with %d switches" % n, abs(r["gap"]) < 5 and r["all"] == (n > 1))
+            if size[0] > 700:
+                limit = 5 if size[1] > 700 else 3
+                check("tile size with %d switches" % n, r["compact"] == (n > limit))
+                if n <= (11 if size[1] > 700 else 7):
+                    check("%d switches fit" % n, r["bottom"] - (9 if r["compact"] else 14) <= size[1])
+        page.evaluate("d => { localStorage.data = d }", before)
+        page.reload()
+        wait(900)
         n0 = page.evaluate("__log.filter(function(x){return x==='box state'}).length")
         wait(60000)
         check(

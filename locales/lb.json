@@ -114,5 +114,8 @@
   "child": "Kand",
   "language": "Sprooch",
   "dismiss": "Aus",
-  "snooze": "An 10 Minutten"
+  "snooze": "An 10 Minutten",
+  "allOff": "Alles aus",
+  "undo": "Réckgängeg",
+  "allOffHint": "Rout Symbol: gëtt och mat „{0}“ ausgeschalt. Undréckt fir den Apparat auszehuelen."
 }

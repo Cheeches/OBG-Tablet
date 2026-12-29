@@ -114,5 +114,8 @@
   "child": "Bērns",
   "language": "Valoda",
   "dismiss": "Izslēgt",
-  "snooze": "Pēc 10 minūtēm"
+  "snooze": "Pēc 10 minūtēm",
+  "allOff": "Izslēgt visu",
+  "undo": "Atsaukt",
+  "allOffHint": "Sarkans simbols: izslēdzas arī ar “{0}”. Pieskarieties, lai ierīci izlaistu."
 }

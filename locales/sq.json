@@ -114,5 +114,8 @@
   "child": "Fëmija",
   "language": "Gjuha",
   "dismiss": "Ndal",
-  "snooze": "Pas 10 minutash"
+  "snooze": "Pas 10 minutash",
+  "allOff": "Fik të gjitha",
+  "undo": "Zhbëj",
+  "allOffHint": "Simbol i kuq: fiket edhe me „{0}”. Prekeni për ta përjashtuar pajisjen."
 }

@@ -114,5 +114,8 @@
   "child": "Barn",
   "language": "Språk",
   "dismiss": "Stopp",
-  "snooze": "Om 10 minutter"
+  "snooze": "Om 10 minutter",
+  "allOff": "Slå av alt",
+  "undo": "Angre",
+  "allOffHint": "Rødt symbol: slås også av med «{0}». Trykk for å unnta enheten."
 }

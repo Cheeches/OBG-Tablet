@@ -114,5 +114,8 @@
   "child": "Barn",
   "language": "Tungumál",
   "dismiss": "Stöðva",
-  "snooze": "Eftir 10 mínútur"
+  "snooze": "Eftir 10 mínútur",
+  "allOff": "Slökkva á öllu",
+  "undo": "Afturkalla",
+  "allOffHint": "Rautt tákn: slokknar líka með „{0}“. Ýttu til að undanskilja tækið."
 }

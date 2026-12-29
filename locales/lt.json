@@ -114,5 +114,8 @@
   "child": "Vaikas",
   "language": "Kalba",
   "dismiss": "Išjungti",
-  "snooze": "Po 10 minučių"
+  "snooze": "Po 10 minučių",
+  "allOff": "Išjungti viską",
+  "undo": "Atšaukti",
+  "allOffHint": "Raudonas simbolis: išjungiama ir su „{0}“. Palieskite, kad įrenginys būtų praleistas."
 }

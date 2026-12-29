@@ -60,8 +60,9 @@ def data(code):
 TOO_WIDE = """() => {
   var r = [], w = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > w) r.push('page ' + document.documentElement.scrollWidth);
-  document.querySelectorAll('.button,select,th,h3,.hint,label,#date,.switch').forEach(function (e) {
+  document.querySelectorAll('.button,select,th,h3,.hint,label,#date,.switch,.name').forEach(function (e) {
     var b = e.getBoundingClientRect();
+    if (e.className === 'name' && e.scrollWidth > e.clientWidth) r.push('cut off: ' + e.textContent);
     if (b.width && (b.right > w + 1 || b.left < -1)) r.push(e.className + ' ' + e.textContent.slice(0, 40));
   });
   return r;
@@ -97,6 +98,8 @@ with sync_playwright() as x:
             page.click("text=Test 2")
             look("entry")
             page.click('[data-action="cancel"]')
+            page.click("#allOff")
+            look("undo")
             page.click("#settingsButton")
             look("settings")
             context.close()

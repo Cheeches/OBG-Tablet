@@ -114,5 +114,8 @@
   "child": "Enfant",
   "language": "Langue",
   "dismiss": "Arrêter",
-  "snooze": "Dans 10 minutes"
+  "snooze": "Dans 10 minutes",
+  "allOff": "Tout éteindre",
+  "undo": "Annuler",
+  "allOffHint": "Symbole rouge : éteint aussi avec « {0} ». Touchez-le pour exclure l’appareil."
 }

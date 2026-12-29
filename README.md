@@ -16,6 +16,8 @@ Sie läuft **ab Android 4.1** und steuert die Geräte **direkt im Heimnetz**, oh
 
 - **Steckdosen und Lampen schalten:** Shelly-Geräte mit einem Tipp, mit aktuellem Verbrauch in Watt
 - **Mi Box / Android TV** ein- und ausschalten
+- **Alles aus:** Ein Tipp schaltet alle Geräte ab, zehn Sekunden lang mit „Rückgängig“. Einzelne Geräte lassen sich ausnehmen
+- **Platz für viele Schalter:** Reicht der Bildschirm nicht, werden die Kacheln von selbst kompakter
 - **Zustand auf einen Blick:** Die Kacheln zeigen, was an, aus oder nicht erreichbar ist, auch wenn anderswo geschaltet wurde
 - **Lokal:** Geschaltet wird direkt über das WLAN, auch wenn das Internet ausfällt
 - **Wetter** für deinen Ort, aktuell und für vier Tage, ohne API-Key
@@ -79,6 +81,12 @@ Unterstützt werden Geräte mit einem Schaltkanal über die lokale Schnittstelle
 3. Bestätige am Fernseher mit „Immer zulassen“.
 
 Einschalten klappt nur, wenn die Box im Standby im WLAN bleibt.
+
+### Alles aus
+
+Ab zwei Schaltern erscheint die Kachel **„Alles aus“**. Soll ein Gerät immer an bleiben, etwa Router oder Kühlschrank, tippe in den Einstellungen in seiner Zeile auf das rote Symbol. Es wird dann grau.
+
+![Viele Schalter in der kompakten Ansicht](images/compact.png)
 
 ## Gut zu wissen
 

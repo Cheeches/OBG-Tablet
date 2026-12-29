@@ -114,5 +114,8 @@
   "child": "Tifel/Tifla",
   "language": "Lingwa",
   "dismiss": "Itfi",
-  "snooze": "Fi 10 minuti"
+  "snooze": "Fi 10 minuti",
+  "allOff": "Itfi kollox",
+  "undo": "Annulla",
+  "allOffHint": "Simbolu aħmar: jintefa wkoll b’“{0}”. Tektek biex teskludi l-apparat."
 }

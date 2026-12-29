@@ -114,5 +114,8 @@
   "child": "Otrok",
   "language": "Jezik",
   "dismiss": "Izklopi",
-  "snooze": "Čez 10 minut"
+  "snooze": "Čez 10 minut",
+  "allOff": "Izklopi vse",
+  "undo": "Razveljavi",
+  "allOffHint": "Rdeč simbol: izklopi se tudi z »{0}«. Tapnite, da napravo izvzamete."
 }

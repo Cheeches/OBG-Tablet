@@ -114,5 +114,8 @@
   "child": "Child",
   "language": "Language",
   "dismiss": "Dismiss",
-  "snooze": "In 10 minutes"
+  "snooze": "In 10 minutes",
+  "allOff": "All off",
+  "undo": "Undo",
+  "allOffHint": "Red symbol: also switched off by “{0}”. Tap it to leave the device out."
 }

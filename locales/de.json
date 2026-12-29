@@ -114,5 +114,8 @@
   "child": "Kind",
   "language": "Sprache",
   "dismiss": "Aus",
-  "snooze": "In 10 Minuten"
+  "snooze": "In 10 Minuten",
+  "allOff": "Alles aus",
+  "undo": "Rückgängig",
+  "allOffHint": "Rotes Symbol: wird bei „{0}“ mit ausgeschaltet. Antippen, um das Gerät auszunehmen."
 }

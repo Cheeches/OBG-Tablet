@@ -112,9 +112,13 @@
   function weatherIcon(n, g) {
     return '<svg width="' + g + '" height="' + g + '" viewBox="0 0 24 24">' + (B[n] || cloudPath) + '</svg>';
   }
-  function icon(a, on) {
-    var f = on ? '#ffc24a' : '#aab2bc',
+  function icon(a, on, color) {
+    var f = color || (on ? '#ffc24a' : '#aab2bc'),
       p = {
+        power:
+          '<path d="M12 3v9M6.500 6.800a8 8 0 1 0 11 0" fill="none" stroke="' +
+          f +
+          '" stroke-width="2.400" stroke-linecap="round"/>',
         plug:
           '<path d="M8 2v6M16 2v6" stroke="' +
           f +
@@ -1083,11 +1087,21 @@
         textField('switchName' + i, s.name, T('name')) +
         '</td><td style="width:180px">' +
         textField('switchIp' + i, s.ip, '192.168.178.50') +
-        '</td><td style="width:110px">' +
+        '</td>' +
+        (draft.switches.length > 1
+          ? '<td style="width:52px"><div class="iconButton power' +
+            (s.keepOn ? ' excluded' : '') +
+            '" data-action="keepon" data-item="' +
+            i +
+            '">' +
+            icon('power', false, s.keepOn ? '#7d8792' : '#ff8a7a') +
+            '</div></td>'
+          : '') +
+        '<td style="width:110px">' +
         button('switchremove" data-item="' + i, T('remove')) +
         '</td></tr>' +
         (s.box
-          ? '<tr><td></td><td colspan="3">' +
+          ? '<tr><td></td><td colspan="4">' +
             button('pair" data-item="' + i, T('pair')) +
             ' <span class="hint" id="pairStatus' +
             i +
@@ -1101,7 +1115,9 @@
       button('boxadd', '+ Mi Box') +
       '<div class="hint">' +
       T('ipHint') +
-      '</div><h3>' +
+      '</div>' +
+      (draft.switches.length > 1 ? '<div class="hint">' + T('allOffHint', T('allOff')) + '</div>' : '') +
+      '<h3>' +
       T('weather') +
       '</h3><table><tr><td>' +
       textField('place', draft.place.name, T('place')) +
@@ -1146,7 +1162,7 @@
       esc(App.backupFolder()) +
       '</div><div id="backups">' +
       button('backups', T('restore')) +
-      '</div><div class="hint" style="padding-top:20px">OBG-Tablet 1.9 · Open-Meteo.com (CC BY 4.0) · OpenHolidays (ODbL)</div></div>';
+      '</div><div class="hint" style="padding-top:20px">OBG-Tablet 1.10 · Open-Meteo.com (CC BY 4.0) · OpenHolidays (ODbL)</div></div>';
     rendered.calendar = rendered.formError = rendered.places = rendered.backups = rendered.holidayHint = null;
     setHtml('calendar', h);
     renderHolidayHint();
@@ -1228,6 +1244,7 @@
     setLanguage(D.language);
     renderAll();
     deviceStates = {};
+    undoList = null;
     weather = null;
     weatherTime = 0;
     App.keepAwake(!!D.keepAwake);
@@ -1330,15 +1347,22 @@
         pollDevice(D.switches[i]);
   }
   function toggle(s) {
+    var z = deviceState(s.ip);
+    if (!z.waiting) switchTo(s, !z.on);
+  }
+  function switchTo(s, on) {
     var ip = s.ip,
-      z = deviceState(ip),
-      on = !z.on;
-    if (!z.online || z.waiting) return;
+      z = deviceState(ip);
+    /* Still busy with the previous command: remember what comes next */
+    if (z.waiting) z.next = on;
+    if (!z.online || z.waiting || z.on === on) return;
     z.sequence++;
     z.waiting = true;
     z.on = on;
     renderSwitches();
     function done(c) {
+      var next = z.next;
+      delete z.next;
       z.waiting = false;
       z.sequence++;
       z.busy = false;
@@ -1351,6 +1375,8 @@
         }, 6000);
       }
       renderSwitches();
+      if (deviceStates[ip] !== z) return;
+      if (typeof next === 'boolean' && next !== z.on) return switchTo(s, next);
       if (s.box && c === 200) {
         z.lastPoll = now() - 9000;
       } else pollDevice(s);
@@ -1362,36 +1388,112 @@
         done
       );
   }
-  function renderSwitches() {
-    var h = '',
+  /* "All off" switches off every reachable device that is on and not excluded in the settings.
+     For ten seconds the same tile brings exactly these devices back. */
+  var undoList = null,
+    undoStart = 0;
+  function devicesOn() {
+    var r = [],
       i,
-      s,
       z;
     for (i = 0; i < D.switches.length; i++) {
+      z = deviceState(D.switches[i].ip);
+      if (z.online && z.on && !D.switches[i].keepOn) r.push(D.switches[i]);
+    }
+    return r;
+  }
+  function allOff() {
+    var list = undoList || devicesOn(),
+      on = !!undoList,
+      i;
+    /* A double tap must not undo at once */
+    if (!list.length || (on && now() - undoStart < 800)) return;
+    undoList = on ? null : list;
+    undoStart = now();
+    for (i = 0; i < list.length; i++) switchTo(list[i], on);
+    renderSwitches();
+    if (!on)
+      setTimeout(function () {
+        if (undoList !== list) return;
+        undoList = null;
+        renderSwitches();
+      }, 10000);
+  }
+  /* Small tiles as soon as the large ones would reach below the edge of the screen */
+  function needsCompactTiles(rows) {
+    var wide = window.innerWidth > 700,
+      top = el('switches').offsetTop - el('header').offsetTop + 14;
+    if (!wide) return rows > 3;
+    return top + rows * ((window.innerHeight <= 620 ? 94 : 104) + 14) - 14 > window.innerHeight;
+  }
+  function tile(position, attributes, classes, content) {
+    return (
+      '<div class="tile' +
+      (position === 'wide' ? ' wide' : position % 2 ? ' r' : '') +
+      '"><div class="switch' +
+      classes +
+      '" ' +
+      attributes +
+      '>' +
+      content +
+      '</div></div>'
+    );
+  }
+  function allOffTile(position, compact) {
+    var n = undoList ? undoList.length : devicesOn().length,
+      status = undoList ? T('off') + ': ' + n : n ? T('on') + ': ' + n : T('off'),
+      name = T(undoList ? 'undo' : 'allOff');
+    return tile(
+      position,
+      'id="allOff" data-all="1"',
+      undoList ? ' undo' : n ? ' ready' : '',
+      '<div class="round">' +
+        icon('power', false, undoList ? '#6fb7ff' : n ? '#ff8a7a' : '') +
+        '</div>' +
+        (compact
+          ? '<div class="name">' + name + '<small>' + status + '</small></div>'
+          : '<div class="status">' + status + '</div><div class="name">' + name + '</div>')
+    );
+  }
+  function renderSwitches() {
+    var n = D.switches.length,
+      withAllOff = n > 1,
+      compact = needsCompactTiles(Math.ceil((n + withAllOff) / 2)),
+      /* With an even number of switches "all off" takes a whole row, so there is never a gap */
+      position = withAllOff && n % 2 ? 1 : 0,
+      h = withAllOff ? allOffTile(n % 2 ? 0 : 'wide', compact) : '',
+      i,
+      s,
+      z,
+      on,
+      watts;
+    for (i = 0; i < n; i++) {
       s = D.switches[i];
       z = deviceState(s.ip);
-      h +=
-        '<div class="tile' +
-        (i % 2 ? ' r' : '') +
-        '"><div class="switch' +
-        (z.online && z.on ? ' on' : '') +
-        (z.online ? '' : ' offline') +
-        (z.waiting ? ' waiting' : '') +
-        '" data-index="' +
-        i +
-        '"><div class="round">' +
-        icon(s.icon, z.online && z.on) +
-        '</div>' +
-        (z.online
-          ? '<div class="pill"><i></i></div>' +
-            (z.on && z.watts !== null && z.watts !== undefined
-              ? '<div class="watts">' + Math.round(z.watts) + ' W</div>'
-              : '')
-          : '<div class="status">' + (z.online === null ? '…' : z.reason) + '</div>') +
-        '<div class="name">' +
-        esc(s.name) +
-        '</div></div></div>';
+      on = z.online && z.on;
+      watts = on && z.watts !== null && z.watts !== undefined ? Math.round(z.watts) + ' W' : '';
+      h += tile(
+        n === 1 ? 'wide' : position + i,
+        'data-index="' + i + '"',
+        (on ? ' on' : '') + (z.online ? '' : ' offline') + (z.waiting ? ' waiting' : ''),
+        '<div class="round">' +
+          icon(s.icon, on, on && compact ? '#1d1503' : '') +
+          '</div>' +
+          (compact
+            ? '<div class="name">' +
+              esc(s.name) +
+              '<small>' +
+              (z.online ? T(on ? 'on' : 'off') + (watts ? ' · ' + watts : '') : z.online === null ? '…' : z.reason) +
+              '</small></div>'
+            : (z.online
+                ? '<div class="pill"><i></i></div>' + (watts ? '<div class="watts">' + watts + '</div>' : '')
+                : '<div class="status">' + (z.online === null ? '…' : z.reason) + '</div>') +
+              '<div class="name">' +
+              esc(s.name) +
+              '</div>')
+      );
     }
+    el('switches').className = compact ? 'compact' : '';
     setHtml('switches', h || '<div class="card" id="notice">' + T('noSwitches') + '</div>');
   }
 
@@ -1447,6 +1549,7 @@
         '<div id="notice">' + (D.place.lat === null ? T('welcome') : esc(D.place.name) + ': ' + T('loading')) + '</div>'
       );
       el('weather').style.display = 'block';
+      renderSwitches();
       return;
     }
     t = weatherText(weather.current.weather_code, weather.current.is_day);
@@ -1475,6 +1578,8 @@
         '</td>';
     setHtml('weather', h + '</tr></table>');
     el('weather').style.display = 'block';
+    /* The height of this card decides on the size of the tiles */
+    renderSwitches();
   }
   var places = [];
   function searchPlace() {
@@ -1514,6 +1619,7 @@
   }
   el('switches').onclick = function (e) {
     var n = findByAttribute(e.target, 'data-index');
+    if (findByAttribute(e.target, 'data-all')) allOff();
     if (n) toggle(D.switches[+n.getAttribute('data-index')]);
   };
   function flipMonth(d) {
@@ -1673,6 +1779,7 @@
         draft.openPalette = -1;
       } else if (a === 'switchadd') draft.switches.push({ name: '', ip: '', icon: 'plug' });
       else if (a === 'boxadd') draft.switches.push({ name: 'Mi Box', ip: '', icon: 'tv', box: true });
+      else if (a === 'keepon') draft.switches[i].keepOn = !draft.switches[i].keepOn;
       else if (a === 'switchremove') draft.switches.splice(i, 1);
       else if (a === 'schooltoggle') draft.showSchoolHolidays = draft.showSchoolHolidays === false;
       else if (a === 'publictoggle') draft.showPublicHolidays = draft.showPublicHolidays === false;
@@ -1721,7 +1828,10 @@
       render();
     }
   }
-  window.onresize = render;
+  window.onresize = function () {
+    render();
+    renderSwitches();
+  };
 
   /* ---- Start ---- */
   var raw = String(App.load() || '');

@@ -114,5 +114,8 @@
   "child": "Páiste",
   "language": "Teanga",
   "dismiss": "Stop",
-  "snooze": "I gceann 10 nóiméad"
+  "snooze": "I gceann 10 nóiméad",
+  "allOff": "Múch gach rud",
+  "undo": "Cealaigh",
+  "allOffHint": "Siombail dhearg: múchtar le “{0}” freisin. Tapáil chun an gléas a fhágáil as."
 }

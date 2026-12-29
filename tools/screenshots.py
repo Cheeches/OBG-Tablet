@@ -90,4 +90,17 @@ with sync_playwright() as x:
     g.click("#settingsButton")
     g.click(".swatch >> nth=2")
     shot("settings", full_page=True)
+    # Many switches: the tiles become compact
+    names = ["Stehlampe", "Lichterkette", "Mi Box", "Küche", "Flur", "Schreibtisch", "Kaffeemaschine", "Balkon", "Bad"]
+    data["switches"] = [
+        dict(name=n, ip="192.168.178.%d" % (60 if n == "Mi Box" else 50 + i), icon="lamp") for i, n in enumerate(names)
+    ]
+    data["switches"][2] |= dict(icon="tv", box=True)
+    for i in (1, 6, 7):
+        data["switches"][i]["icon"] = "plug"
+    g.evaluate("d => { localStorage.data = d }", json.dumps(data))
+    g.add_init_script("for(var i=52;i<59;i++)__sockets['192.168.178.'+i]=i===53||i===56;")
+    g.reload()
+    g.clock.run_for(2500)
+    shot("compact")
     b.close()

@@ -525,3 +525,71 @@ svg {
 .offline .name {
   right: 14px;
 }
+.tile.wide {
+  width: 100%;
+  padding: 0 0 14px;
+}
+.ready .round {
+  background: #4a2a2c;
+}
+.undo .round {
+  background: #24384d;
+}
+#allOff .name {
+  right: 14px;
+}
+.power {
+  background: #4a2a2c;
+}
+.power.excluded {
+  background: #2b313a;
+}
+.compact .tile {
+  padding-bottom: 9px;
+}
+.compact .switch {
+  height: 56px;
+  padding: 9px 10px;
+}
+.compact .round {
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+}
+.compact .round svg {
+  width: 22px;
+  height: 22px;
+}
+.compact .switch .name,
+.compact #allOff .name {
+  left: 56px;
+  right: 8px;
+  top: 8px;
+  bottom: auto;
+  font-size: 16px;
+  line-height: 20px;
+}
+.name small {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  color: #98a1ac;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compact .on {
+  background: #4a3a14;
+  border-color: #7d6119;
+}
+.compact .on.pressed {
+  background: #5e4a1b;
+}
+.compact .on .round {
+  background: #e0a020;
+}
+.compact .on small {
+  color: #e2c98d;
+}
+.compact .waiting {
+  opacity: 0.6;
+}

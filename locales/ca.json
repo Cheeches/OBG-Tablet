@@ -114,5 +114,8 @@
   "child": "Fill/a",
   "language": "Idioma",
   "dismiss": "Atura",
-  "snooze": "D’aquí a 10 minuts"
+  "snooze": "D’aquí a 10 minuts",
+  "allOff": "Apaga-ho tot",
+  "undo": "Desfés",
+  "allOffHint": "Símbol vermell: també s’apaga amb «{0}». Toqueu-lo per excloure l’aparell."
 }

@@ -114,5 +114,8 @@
   "child": "Kind",
   "language": "Taal",
   "dismiss": "Stop",
-  "snooze": "Over 10 minuten"
+  "snooze": "Over 10 minuten",
+  "allOff": "Alles uit",
+  "undo": "Ongedaan maken",
+  "allOffHint": "Rood symbool: gaat ook uit met ‘{0}’. Tik erop om het apparaat uit te sluiten."
 }

@@ -114,5 +114,8 @@
   "child": "Barn",
   "language": "Språk",
   "dismiss": "Stopp",
-  "snooze": "Om 10 minuter"
+  "snooze": "Om 10 minuter",
+  "allOff": "Stäng av allt",
+  "undo": "Ångra",
+  "allOffHint": "Röd symbol: stängs också av med ”{0}”. Tryck för att undanta enheten."
 }
