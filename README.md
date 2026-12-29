@@ -1,3 +1,5 @@
+<p align="center"><img src="bilder/icon.png" width="128" alt="OBG-Tablet Symbol: Haus mit bunten Fenstern und Schalter"></p>
+
 # OBG-Tablet: Smarthome-Zentrale und Familienkalender für alte Android-Tablets
 
 Ein altes Tablet liegt in der Schublade und ist für aktuelle Apps zu alt? Diese App macht daraus eine **kleine Smarthome-Zentrale für die Wand**: Licht und Steckdosen schalten, die TV-Box bedienen, Wetter sehen und den ganzen Familienkalender im Blick behalten.
